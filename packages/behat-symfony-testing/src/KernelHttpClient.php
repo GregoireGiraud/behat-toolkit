@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Ggiraud\BehatSymfony;
+
+use GuzzleHttp\Psr7\Response;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\HttpKernel\KernelInterface;
+
+final class KernelHttpClient implements ClientInterface
+{
+    private ?KernelBrowser $browser = null;
+    private ?string $email = null;
+    private bool $authenticationSelected = false;
+
+    public function __construct(private KernelInterface $kernel)
+    {
+    }
+
+    public function setKernel(KernelInterface $kernel): void
+    {
+        $this->kernel = $kernel;
+        $this->browser = null;
+        $this->authenticationSelected = false;
+        $this->email = null;
+    }
+
+    public function authenticateAs(?string $email): void
+    {
+        $this->authenticationSelected = true;
+        $this->email = $email;
+    }
+
+    public function hasAuthenticationSelection(): bool
+    {
+        return $this->authenticationSelected;
+    }
+
+    #[\Override]
+    public function sendRequest(RequestInterface $request): ResponseInterface
+    {
+        return $this->send($request);
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     * @param array<string, mixed> $files
+     */
+    public function send(RequestInterface $request, array $parameters = [], array $files = [], ?string $content = null): ResponseInterface
+    {
+        if (null !== $this->email && !$request->hasHeader('X-Email') && !$request->hasHeader('Authorization')) {
+            $request = $request->withHeader('X-Email', $this->email);
+        }
+
+        $server = [];
+        foreach ($request->getHeaders() as $header => $values) {
+            $name = str_replace('-', '_', strtoupper($header));
+            if (!\in_array($name, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true)) {
+                $name = 'HTTP_'.$name;
+            }
+
+            $server[$name] = implode(', ', $values);
+        }
+
+        $browser = $this->browser ??= $this->createBrowser();
+        $browser->request($request->getMethod(), (string) $request->getUri(), $parameters, $files, $server, $content ?? (string) $request->getBody());
+        $response = $browser->getInternalResponse();
+
+        return new Response($response->getStatusCode(), $response->getHeaders(), $response->getContent());
+    }
+
+    private function createBrowser(): KernelBrowser
+    {
+        $this->kernel->boot();
+        $browser = $this->kernel->getContainer()->get('test.client');
+        if (!$browser instanceof KernelBrowser) {
+            throw new \LogicException('The test kernel must expose the BrowserKit test.client service.');
+        }
+
+        $browser->disableReboot();
+        $browser->followRedirects(false);
+
+        return $browser;
+    }
+}

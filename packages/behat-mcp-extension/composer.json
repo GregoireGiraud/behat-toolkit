@@ -1,0 +1,40 @@
+{
+    "name": "ggiraud/behat-mcp-extension",
+    "description": "Tests fonctionnels MCP avec Behat",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.5",
+        "behat/behat": "^4.1",
+        "ggiraud/behat-scenario-values": "0.1.0",
+        "guzzlehttp/guzzle": "^8.0",
+        "guzzlehttp/psr7": "^3.0",
+        "imbo/behat-api-extension": "^7.0",
+        "psr/http-client": "^1.0",
+        "psr/http-message": "^2.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "symfony/process": "^8.1"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../behat-scenario-values",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "ggiraud/behat-scenario-values": "0.1.0"
+                }
+            }
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Ggiraud\\BehatMcp\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit --no-configuration --bootstrap vendor/autoload.php tests"
+    }
+}
