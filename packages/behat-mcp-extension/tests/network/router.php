@@ -18,36 +18,61 @@ if (($_SERVER['HTTP_AUTHORIZATION'] ?? null) !== 'Bearer fixture') {
     return;
 }
 
-if ('initialize' === $request->method) {
-    if (isset($_SERVER['HTTP_MCP_SESSION_ID']) || 1 !== $request->id) {
-        throw new RuntimeException('Initialization carried state from an earlier scenario.');
-    }
-
-    header('Mcp-Session-Id: behat-fixture');
-    $result = ['protocolVersion' => '2025-11-25'];
-} elseif (($_SERVER['HTTP_MCP_SESSION_ID'] ?? null) !== 'behat-fixture' || ($_SERVER['HTTP_MCP_PROTOCOL_VERSION'] ?? null) !== '2025-11-25') {
+$params = $request->params;
+$meta = $params->_meta ?? null;
+$version = $meta->{'io.modelcontextprotocol/protocolVersion'} ?? null;
+$name = $params->name ?? $params->uri ?? null;
+if ('2026-07-28' !== $version || $version !== ($_SERVER['HTTP_MCP_PROTOCOL_VERSION'] ?? null)
+    || !$meta->{'io.modelcontextprotocol/clientCapabilities'} instanceof stdClass
+    || $request->method !== ($_SERVER['HTTP_MCP_METHOD'] ?? null)
+    || $name !== ($_SERVER['HTTP_MCP_NAME'] ?? null)
+    || isset($_SERVER['HTTP_MCP_SESSION_ID'])) {
     http_response_code(400);
-    echo '{"message":"Missing session or protocol header"}';
+    echo '{"message":"Invalid modern request metadata"}';
 
     return;
-} elseif ('notifications/initialized' === $request->method) {
-    http_response_code(isset($request->id) ? 400 : 202);
+}
+
+if ('tools/call' === $request->method && 'requires_argument' === $name) {
+    http_response_code(400);
+    echo json_encode([
+        'jsonrpc' => '2.0',
+        'id' => $request->id,
+        'error' => ['code' => -32602, 'message' => 'Missing argument.'],
+    ], \JSON_THROW_ON_ERROR);
 
     return;
-} else {
-    $result = match ($request->method) {
-        'tools/list' => isset($request->params->cursor)
-            ? ['tools' => [['name' => 'read', 'description' => 'Read a value.']]]
-            : ['tools' => [['name' => 'create', 'description' => 'Create a value.']], 'nextCursor' => 'second'],
-        'tools/call' => match ($request->params->name) {
-            'create' => ['content' => [], 'structuredContent' => ['id' => 42, 'enabled' => false]],
-            'read' => ['isError' => false, 'content' => [['type' => 'text', 'text' => json_encode($request->params->arguments, \JSON_THROW_ON_ERROR)]]],
-            'fail' => ['isError' => true, 'content' => [['type' => 'text', 'text' => '{"code":"fixture/rejected"}']]],
-            default => null,
-        },
-        'resources/read' => ['contents' => [['uri' => $request->params->uri, 'mimeType' => 'application/pdf', 'blob' => base64_encode('%PDF-fixture')]]],
+}
+
+$result = match ($request->method) {
+    'tools/list' => isset($params->cursor)
+        ? ['tools' => [
+            [
+                'name' => 'read',
+                'description' => 'Read a value.',
+                'inputSchema' => ['type' => 'object', 'properties' => [
+                    'enabled' => ['type' => 'boolean', 'x-mcp-header' => 'Enabled'],
+                ]],
+            ],
+        ]]
+        : ['tools' => [['name' => 'create', 'description' => 'Create a value.', 'inputSchema' => ['type' => 'object']]], 'nextCursor' => 'second'],
+    'tools/call' => match ($params->name) {
+        'create' => ['content' => [], 'structuredContent' => ['id' => 42, 'enabled' => false]],
+        'read' => ($_SERVER['HTTP_MCP_PARAM_ENABLED'] ?? null) === 'false'
+            ? ['isError' => false, 'content' => [['type' => 'text', 'text' => json_encode($params->arguments, \JSON_THROW_ON_ERROR)]]]
+            : ['isError' => true, 'content' => [['type' => 'text', 'text' => '{"code":"fixture/missing-header"}']]],
+        'fail' => ['isError' => true, 'content' => [['type' => 'text', 'text' => '{"code":"fixture/rejected"}']]],
+        'fail_structured' => ['isError' => true, 'content' => [], 'structuredContent' => ['code' => 'fixture/rejected']],
         default => null,
-    };
+    },
+    'resources/read' => ['contents' => [['uri' => $params->uri, 'mimeType' => 'application/pdf', 'blob' => base64_encode('%PDF-fixture')]]],
+    default => null,
+};
+
+if (null === $result) {
+    http_response_code(404);
+} else {
+    $result['resultType'] = 'complete';
 }
 
 $message = ['jsonrpc' => '2.0', 'id' => $request->id];

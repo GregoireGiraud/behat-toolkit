@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 use Behat\Behat\Tester\Exception\PendingException;
 use Behat\Gherkin\Node\PyStringNode;
-use Ggiraud\BehatScenario\ScenarioValues;
+use FriendsOfBehat\SymfonyExtension\Bundle\FriendsOfBehatSymfonyExtensionBundle;
+use Ggiraud\BehatMcp\McpContext;
+use Ggiraud\BehatScenario\ScenarioVariables;
 use Ggiraud\BehatSymfony\AuthenticationContext;
+use Ggiraud\BehatSymfony\BehatSymfonyTestingBundle;
 use Ggiraud\BehatSymfony\KernelHttpClient;
-use Ggiraud\BehatSymfony\NotificationContext;
-use Ggiraud\BehatSymfony\RecordingNotifier;
 use Ggiraud\BehatSymfony\RestContext;
 use GuzzleHttp\Promise\FulfilledPromise;
 use GuzzleHttp\Psr7\Request;
@@ -23,13 +24,26 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Bundle\BundleInterface;
 use Symfony\Component\HttpKernel\Kernel;
-use Symfony\Component\Notifier\Notification\Notification;
-use Symfony\Component\Notifier\NotifierInterface;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 final class KernelIntegrationTest extends TestCase
 {
+    public function testTheBundleProvidesRestWithoutAnMcpEndpoint(): void
+    {
+        $kernel = new TestingKernel('test', true);
+        try {
+            $kernel->boot();
+            $container = $kernel->getContainer();
+            self::assertTrue($container->has(RestContext::class));
+            self::assertFalse($container->has(McpContext::class));
+        } finally {
+            $kernel->shutdown();
+            new Filesystem()->remove($kernel->getCacheDir());
+        }
+    }
+
     public function testImboAndPsr18RunAgainstTheSameKernel(): void
     {
         $kernel = new TestingKernel('test', true);
@@ -41,25 +55,17 @@ final class KernelIntegrationTest extends TestCase
             $rest = new RestContext($http);
             $rest->initializeClient(['base_uri' => 'http://localhost']);
             $rest->setArrayContainsComparator(new ArrayContainsComparator());
-            $rest->requestPath('/notify', 'POST');
+            $rest->requestPath('/auth', 'POST');
             self::assertTrue($rest->assertResponseCodeIs(201));
             self::assertTrue($rest->assertResponseBodyContainsJson(new PyStringNode(['{"email":"tester@example.test"}'], 0)));
-
-            $notifier = $kernel->getContainer()->get(RecordingNotifier::class);
-            self::assertInstanceOf(RecordingNotifier::class, $notifier);
-            $notifications = new NotificationContext($notifier);
-            $notifications->assertCount(1);
-            $notifications->assertSubject('New request');
 
             $response = $http->sendRequest(new Request('GET', 'http://localhost/events'));
             self::assertSame('fixture', $response->getHeaderLine('Mcp-Session-Id'));
             self::assertSame("data: fixture\n\n", (string) $response->getBody());
 
             $auth->unauthenticate();
-            $notifications->resetNotifications();
-            $notifications->assertCount(0);
-            $response = $http->sendRequest(new Request('POST', 'http://localhost/notify'));
-            self::assertSame('{"email":null}', (string) $response->getBody());
+            $response = $http->sendRequest(new Request('POST', 'http://localhost/auth'));
+            self::assertSame('{"email":null,"authorization":null}', (string) $response->getBody());
         } finally {
             $kernel->shutdown();
             new Filesystem()->remove($kernel->getCacheDir());
@@ -91,7 +97,7 @@ final class KernelIntegrationTest extends TestCase
                 '{"filename":"'.basename($source).'","content":"test score","tag":"score"}',
             ], 0)));
 
-            $values = new ScenarioValues();
+            $values = new ScenarioVariables();
             $rest = new RestContext($http, $values);
             $rest->initializeClient(['base_uri' => 'http://localhost']);
             $rest->addMultipartFileToRequest($source, 'upload[scores][]');
@@ -107,12 +113,45 @@ final class KernelIntegrationTest extends TestCase
         }
     }
 
-    public function testMissingLoginIsPendingAndAnExplicitHandlerIsUsed(): void
+    public function testAuthenticationSelectionAndGuzzleBasicAuth(): void
+    {
+        $kernel = new TestingKernel('test', true);
+        $http = new KernelHttpClient($kernel, requireAuthenticationSelection: true);
+        $rest = new RestContext($http);
+        $rest->initializeClient(['base_uri' => 'http://localhost']);
+        $rest->setArrayContainsComparator(new ArrayContainsComparator());
+        try {
+            try {
+                $rest->requestPath('/auth', 'POST');
+                self::fail('An explicit actor or native authentication is required.');
+            } catch (PendingException $exception) {
+                self::assertSame('You forgot to log in.', $exception->getMessage());
+            }
+
+            $rest->configureRequestOptions(static fn (array $options): array => ['auth' => ['native', 'secret']]);
+            $rest->requestPath('/auth', 'POST');
+            self::assertTrue($rest->assertResponseBodyContainsJson(new PyStringNode([
+                '{"email":null,"authorization":"Basic '.base64_encode('native:secret').'"}',
+            ], 0)));
+
+            $http->authenticateAs('tester@example.test');
+            $response = $http->sendRequest(new Request('POST', 'http://localhost/auth', [
+                'Authorization' => 'Bearer fixture',
+                'X-Email' => 'ignored@example.test',
+            ]));
+            self::assertSame('{"email":null,"authorization":"Bearer fixture"}', (string) $response->getBody());
+        } finally {
+            $kernel->shutdown();
+            new Filesystem()->remove($kernel->getCacheDir());
+        }
+    }
+
+    public function testExplicitHandlerAndConfigurableContentType(): void
     {
         $kernel = new TestingKernel('test', true);
         $http = new KernelHttpClient($kernel);
-        $values = new ScenarioValues();
-        $rest = new RestContext($http, $values);
+        $values = new ScenarioVariables();
+        $rest = new RestContext($http, $values, 'application/ld+json', 'application/merge-patch+json');
         $rest->initializeClient([
             'base_uri' => 'http://localhost',
             'handler' => static fn (RequestInterface $request): FulfilledPromise => new FulfilledPromise(
@@ -124,13 +163,6 @@ final class KernelIntegrationTest extends TestCase
             ),
         ]);
         $rest->setArrayContainsComparator(new ArrayContainsComparator());
-        try {
-            $rest->requestPath('/never', 'GET');
-            self::fail('A REST request without an authentication choice should be pending.');
-        } catch (PendingException $exception) {
-            self::assertSame('You forgot to log in.', $exception->getMessage());
-        }
-
         $values->set('path', 'with/slash');
         $values->set('value', false);
         $rest->setRequestHeader('Authorization', 'Bearer fixture');
@@ -146,11 +178,13 @@ final class TestingKernel extends Kernel
 {
     use MicroKernelTrait;
 
-    /** @return iterable<FrameworkBundle> */
+    /** @return iterable<BundleInterface> */
     #[Override]
     public function registerBundles(): iterable
     {
         yield new FrameworkBundle();
+        yield new FriendsOfBehatSymfonyExtensionBundle();
+        yield new BehatSymfonyTestingBundle();
     }
 
     #[Override]
@@ -163,14 +197,12 @@ final class TestingKernel extends Kernel
     {
         $container->extension('framework', ['test' => true, 'secret' => 'test']);
         $services = $container->services();
-        $services->set(RecordingNotifier::class)->public();
-        $services->alias(NotifierInterface::class, RecordingNotifier::class);
         $services->set(TestingController::class, TestingController::class)->autowire()->tag('controller.service_arguments')->public();
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
-        $routes->add('notify', '/notify')->controller([TestingController::class, 'notify']);
+        $routes->add('auth', '/auth')->controller([TestingController::class, 'authenticate']);
         $routes->add('upload', '/upload')->controller([TestingController::class, 'upload']);
         $routes->add('events', '/events')->controller([TestingController::class, 'events']);
     }
@@ -178,15 +210,12 @@ final class TestingKernel extends Kernel
 
 final readonly class TestingController
 {
-    public function __construct(private NotifierInterface $notifier)
+    public function authenticate(SymfonyRequest $request): JsonResponse
     {
-    }
-
-    public function notify(SymfonyRequest $request): JsonResponse
-    {
-        $this->notifier->send(new Notification('New request'));
-
-        return new JsonResponse(['email' => $request->headers->get('X-Email')], 201);
+        return new JsonResponse([
+            'email' => $request->headers->get('X-Email'),
+            'authorization' => $request->headers->get('Authorization'),
+        ], 201);
     }
 
     public function upload(SymfonyRequest $request): JsonResponse

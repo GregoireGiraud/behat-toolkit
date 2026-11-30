@@ -8,8 +8,11 @@ use Psr\Http\Message\ResponseInterface;
 
 final readonly class McpResponse
 {
-    public function __construct(public ResponseInterface $http, public ?\stdClass $message)
-    {
+    public function __construct(
+        public ResponseInterface $http,
+        public ?\stdClass $message,
+        public ?int $requestId = null,
+    ) {
     }
 
     public function result(): \stdClass

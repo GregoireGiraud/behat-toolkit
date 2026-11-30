@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Ggiraud\BehatSymfony;
 
+use Behat\Behat\Tester\Exception\PendingException;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
@@ -17,8 +18,11 @@ final class KernelHttpClient implements ClientInterface
     private ?string $email = null;
     private bool $authenticationSelected = false;
 
-    public function __construct(private KernelInterface $kernel)
-    {
+    public function __construct(
+        private KernelInterface $kernel,
+        private readonly bool $requireAuthenticationSelection = false,
+        private readonly string $authenticationHeader = 'X-Email',
+    ) {
     }
 
     public function setKernel(KernelInterface $kernel): void
@@ -35,11 +39,6 @@ final class KernelHttpClient implements ClientInterface
         $this->email = $email;
     }
 
-    public function hasAuthenticationSelection(): bool
-    {
-        return $this->authenticationSelected;
-    }
-
     #[\Override]
     public function sendRequest(RequestInterface $request): ResponseInterface
     {
@@ -52,8 +51,16 @@ final class KernelHttpClient implements ClientInterface
      */
     public function send(RequestInterface $request, array $parameters = [], array $files = [], ?string $content = null): ResponseInterface
     {
-        if (null !== $this->email && !$request->hasHeader('X-Email') && !$request->hasHeader('Authorization')) {
-            $request = $request->withHeader('X-Email', $this->email);
+        $hasAuthorization = $request->hasHeader('Authorization');
+        $hasAuthenticationHeader = $request->hasHeader($this->authenticationHeader);
+        if ($this->requireAuthenticationSelection && !$this->authenticationSelected && !$hasAuthorization && !$hasAuthenticationHeader) {
+            throw new PendingException('You forgot to log in.');
+        }
+
+        if ($hasAuthorization) {
+            $request = $request->withoutHeader($this->authenticationHeader);
+        } elseif (null !== $this->email && !$hasAuthenticationHeader) {
+            $request = $request->withHeader($this->authenticationHeader, $this->email);
         }
 
         $server = [];

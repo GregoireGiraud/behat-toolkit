@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Ggiraud\BehatSymfony;
 
-use Behat\Behat\Tester\Exception\PendingException;
 use Behat\Step\Then;
-use Ggiraud\BehatScenario\ScenarioValues;
+use Ggiraud\BehatScenario\ScenarioVariables;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Promise\FulfilledPromise;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -21,7 +20,9 @@ final class RestContext extends ApiContext implements KernelContext
 
     public function __construct(
         private readonly KernelHttpClient $http,
-        private readonly ScenarioValues $values = new ScenarioValues(),
+        private readonly ScenarioVariables $variables = new ScenarioVariables(),
+        private readonly string $jsonContentType = 'application/json',
+        private readonly ?string $patchContentType = null,
     ) {
     }
 
@@ -58,7 +59,7 @@ final class RestContext extends ApiContext implements KernelContext
             throw new \RuntimeException('Missing response property: '.$property);
         }
 
-        $this->values->set($name, $body->{$property});
+        $this->variables->set($name, $body->{$property});
     }
 
     #[Then('show current response')]
@@ -71,17 +72,12 @@ final class RestContext extends ApiContext implements KernelContext
     #[\Override]
     protected function setRequestPath(string $path): static
     {
-        return parent::setRequestPath($this->values->expandPath($path));
+        return parent::setRequestPath($this->variables->expandPath($path));
     }
 
     #[\Override]
     protected function sendRequest(): static
     {
-        if (!$this->http->hasAuthenticationSelection() && !$this->request->hasHeader('Authorization')
-            && !$this->request->hasHeader('X-Email') && !($this->requestOptions['auth'] ?? null)) {
-            throw new PendingException('You forgot to log in.');
-        }
-
         $request = $this->request;
         $options = $this->requestOptions;
         try {
@@ -105,12 +101,12 @@ final class RestContext extends ApiContext implements KernelContext
             if ('' !== $body && str_contains($body, '%')) {
                 $json = json_decode($body, false);
                 if (\JSON_ERROR_NONE === json_last_error()) {
-                    $this->setRequestBody(json_encode($this->values->expand($json), \JSON_THROW_ON_ERROR));
+                    $this->setRequestBody(json_encode($this->variables->expand($json), \JSON_THROW_ON_ERROR));
                 }
             }
 
             if (!$request->hasHeader('Content-Type')) {
-                $this->setRequestHeader('Content-Type', 'PATCH' === $request->getMethod() ? 'application/merge-patch+json' : 'application/ld+json');
+                $this->setRequestHeader('Content-Type', 'PATCH' === $request->getMethod() ? ($this->patchContentType ?? $this->jsonContentType) : $this->jsonContentType);
             }
         }
 

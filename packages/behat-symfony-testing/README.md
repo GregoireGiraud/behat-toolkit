@@ -1,15 +1,31 @@
 # Intégration Behat pour Symfony
 
-Le paquet envoie les requêtes de test au vrai kernel Symfony dans le processus Behat. Il expose `KernelHttpClient`, un client PSR-18 basé sur BrowserKit. Imbo peut utiliser le même client grâce au contexte optionnel `RestContext`, qui branche le handler Guzzle.
+Le paquet exécute les requêtes dans le kernel Symfony de Behat. `KernelHttpClient` est un client PSR-18 basé sur BrowserKit. `RestContext` raccorde Imbo au même transport via le handler Guzzle.
 
 ## Configuration
 
-- Activez `FriendsOfBehatSymfonyExtensionBundle` en environnement de test et configurez `SymfonyExtension` puis `SymfonyTestingExtension` dans le profil Behat. Enregistrez `KernelHttpClient` comme service du kernel de test. Le kernel des contextes et des requêtes est le même.
-- Pour REST, installez Imbo et Guzzle, activez `BehatApiExtension` et déclarez `RestContext` comme service et contexte de suite. Pour un client PSR-18, injectez directement `KernelHttpClient`.
-- Pour isoler les écritures Doctrine, activez le bundle DAMA et son extension Behat. Préparez le schéma avant Behat. Pour charger des fixtures dans la transaction DAMA, déclarez `DatabaseContext` avec une fonction qui reçoit la liste des fichiers du scénario. Le kernel peut être redémarré par FriendsOfBehat entre scénarios.
-- `AuthenticationContext` pose ou retire `X-Email`. Configurez dans l’application un authentificateur de test associé au fournisseur d’utilisateurs de votre firewall. Un en-tête `Authorization` explicite prend le dessus. Déclarez `I am unauthenticated` pour une requête REST anonyme.
-- Si l’application utilise Symfony Notifier, déclarez `RecordingNotifier` comme service de test, associez-le à `NotifierInterface` et ajoutez `NotificationContext` pour vérifier le nombre et le sujet des notifications.
+Installez le paquet comme dépendance de développement, puis activez les deux bundles dans `config/bundles.php`.
 
-Les corps JSON et les chemins REST acceptent les placeholders `%nom%`. Le contexte peut recevoir un handler Guzzle via sa configuration et une fermeture pour modifier les options de requête. `ClockContext` fige l’horloge Symfony et la restaure après le scénario.
+```php
+FriendsOfBehat\SymfonyExtension\Bundle\FriendsOfBehatSymfonyExtensionBundle::class => ['test' => true],
+Ggiraud\BehatSymfony\BehatSymfonyTestingBundle::class => ['test' => true],
+```
 
-Exécutez `composer install` puis `composer test` dans ce répertoire. Le test charge un kernel Symfony minimal et vérifie les chemins Imbo, PSR-18 et les notifications.
+Activez `framework.test` dans la configuration Symfony de test. Déclarez `SymfonyExtension` et `BehatApiExtension` dans le profil Behat. Ajoutez `AuthenticationContext` et `RestContext` à la suite REST. Le [profil autonome](tests/scenarios/behat.php) montre le câblage avec DAMA et MCP.
+
+Sélectionnez un acteur avec `I log in as "tester@example.test"` ou `I am unauthenticated`. Le client envoie l'adresse dans `X-Email`. Un en-tête `Authorization` fourni par le scénario ou par l'option Guzzle `auth` a priorité. Pour que le firewall utilise l'adresse, ajoutez `Ggiraud\BehatSymfony\TestHeaderAuthenticator` à ses `custom_authenticators` en environnement de test. Il charge l'utilisateur via le fournisseur du firewall.
+
+Le contexte REST applique `application/ld+json`, avec `application/merge-patch+json` pour PATCH. Un en-tête `Content-Type` fourni par le scénario a priorité. Les options `json_content_type`, `patch_content_type`, `authentication_header` et `require_authentication_selection` sous `behat_symfony_testing` permettent de changer les valeurs par défaut.
+
+## MCP et isolation
+
+Installez le [paquet MCP](../behat-mcp-extension/README.md), puis renseignez l'URL dans la configuration de test. Rendez `McpContext` et, pour la découverte, `McpDiscoveryContext` disponibles à la suite.
+
+```yaml
+behat_symfony_testing:
+    mcp_endpoint: 'http://localhost/mcp'
+```
+
+Le kernel Symfony fournit une même instance de `KernelHttpClient` et de `ScenarioVariables` aux contextes REST et MCP. Les placeholders `%nom%` servent à transmettre une valeur obtenue pendant le scénario, par exemple l'identifiant d'une ressource créée. FriendsOfBehat renouvelle le conteneur après chaque scénario. Pour annuler les écritures, activez le bundle DAMA et son extension Behat, puis préparez le schéma et les fixtures avant de lancer les scénarios.
+
+Lancez `composer install` puis `composer test` dans ce répertoire. Le test autonome utilise SQLite et couvre le partage de l'acteur et des écritures entre REST et MCP, le rollback DAMA et le renouvellement des variables.
