@@ -135,6 +135,8 @@ final class McpClient
     private function post(string $method, ?\stdClass $params = null, bool $notification = false, array $headers = []): McpResponse
     {
         $id = $notification ? null : $this->nextId++;
+        $tool = 'tools/call' === $method ? $params->name ?? null : null;
+        $operation = \is_string($tool) ? $method.' '.$tool : $method;
         $message = ['jsonrpc' => '2.0', 'method' => $method];
         if (null !== $params) {
             $message['params'] = $params;
@@ -149,7 +151,6 @@ final class McpClient
                 $message['params']['_meta'] = (array) $message['params']['_meta'];
             }
 
-            $tool = 'tools/call' === $method ? $params->name ?? null : null;
             if (\is_string($tool)) {
                 $this->assertUsableTool($tool);
             }
@@ -170,18 +171,22 @@ final class McpClient
         try {
             $message = null === $id ? null : $this->readMessage($response, $id);
         } catch (\RuntimeException|\JsonException $exception) {
-            if ('initialize' !== $method) {
+            if ('initialize' === $method) {
+                throw new McpInitializationException('Invalid MCP initialization response.', new McpResponse($response, null, operation: $operation), $exception);
+            }
+
+            if (200 === $response->getStatusCode()) {
                 throw $exception;
             }
 
-            throw new McpInitializationException('Invalid MCP initialization response.', new McpResponse($response, null), $exception);
+            $message = null;
         }
 
         if ($this->envelope && 'tools/list' === $method && \is_array($message->result->tools ?? null)) {
             $this->tools->record(json_decode(json_encode($message->result->tools, \JSON_THROW_ON_ERROR), true, flags: \JSON_THROW_ON_ERROR));
         }
 
-        return new McpResponse($response, $message, $id);
+        return new McpResponse($response, $message, $id, $operation);
     }
 
     public function assertUsableTool(string $name): void
@@ -252,7 +257,9 @@ final class McpClient
                 $line = '';
             }
         } finally {
-            $body->close();
+            if (200 === $response->getStatusCode() || !$body->isSeekable()) {
+                $body->close();
+            }
         }
 
         throw new \RuntimeException('MCP event stream ended before the JSON-RPC response arrived.');

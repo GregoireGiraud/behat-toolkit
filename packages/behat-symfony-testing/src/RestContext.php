@@ -10,13 +10,14 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Promise\FulfilledPromise;
 use GuzzleHttp\Promise\PromiseInterface;
 use Imbo\BehatApiExtension\Context\ApiContext;
+use Imbo\BehatApiExtension\Exception\AssertionFailedException;
 use Psr\Http\Message\RequestInterface;
-use Symfony\Component\HttpKernel\KernelInterface;
 
-final class RestContext extends ApiContext implements KernelContext
+final class RestContext extends ApiContext
 {
     /** @var (\Closure(array<string, mixed>): array<string, mixed>)|null */
     private ?\Closure $configureRequestOptions = null;
+    private string $lastRequest = '';
 
     public function __construct(
         private readonly KernelHttpClient $http,
@@ -24,12 +25,6 @@ final class RestContext extends ApiContext implements KernelContext
         private readonly string $jsonContentType = 'application/json',
         private readonly ?string $patchContentType = null,
     ) {
-    }
-
-    #[\Override]
-    public function setKernel(KernelInterface $kernel): void
-    {
-        $this->http->setKernel($kernel);
     }
 
     /** @param \Closure(array<string, mixed>): array<string, mixed> $configure */
@@ -49,6 +44,19 @@ final class RestContext extends ApiContext implements KernelContext
         );
 
         return parent::initializeClient($config);
+    }
+
+    #[\Override]
+    public function assertResponseCodeIs(int|string $code): bool
+    {
+        try {
+            return parent::assertResponseCodeIs($code);
+        } catch (AssertionFailedException $exception) {
+            $body = (string) $this->response?->getBody();
+            $excerpt = \strlen($body) > 2048 ? substr($body, 0, 2048).'…' : $body;
+
+            throw new AssertionFailedException(sprintf('%s Request: %s. Response: %s', $exception->getMessage(), $this->lastRequest, '' === $excerpt ? '(empty)' : $excerpt), previous: $exception);
+        }
     }
 
     #[Then('I save the response property :property as :name')]
@@ -85,7 +93,10 @@ final class RestContext extends ApiContext implements KernelContext
                 $this->requestOptions = array_replace($options, ($this->configureRequestOptions)($options));
             }
 
-            return $this->sendWithDefaults();
+            $this->sendWithDefaults();
+            $this->lastRequest = $this->request->getMethod().' '.$this->request->getUri()->getPath();
+
+            return $this;
         } finally {
             $this->requestOptions = $options;
             $this->request = $request;

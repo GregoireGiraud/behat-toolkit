@@ -78,7 +78,11 @@ final class McpContext implements ArrayContainsComparatorAwareContext
     #[Then('the MCP HTTP status should be :status')]
     public function assertStatus(int $status): void
     {
-        JsonAssertions::same($status, $this->response()->http->getStatusCode());
+        $response = $this->response();
+        $actual = $response->http->getStatusCode();
+        if ($actual !== $status) {
+            throw new \RuntimeException(sprintf('Expected MCP HTTP status %d, got %d. %s', $status, $actual, $response->diagnostic()));
+        }
     }
 
     #[Then('the MCP tool should succeed')]

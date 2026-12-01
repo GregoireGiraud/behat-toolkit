@@ -15,6 +15,7 @@ use GuzzleHttp\Promise\FulfilledPromise;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Imbo\BehatApiExtension\ArrayContainsComparator;
+use Imbo\BehatApiExtension\Exception\AssertionFailedException;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
@@ -30,6 +31,23 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 final class KernelIntegrationTest extends TestCase
 {
+    public function testUnexpectedRestStatusReportsTheRequestAndViolations(): void
+    {
+        $rest = new RestContext(new KernelHttpClient(new TestingKernel('test', true)));
+        $rest->initializeClient([
+            'base_uri' => 'http://localhost',
+            'handler' => static fn (): FulfilledPromise => new FulfilledPromise(new Response(
+                422,
+                body: '{"violations":[{"propertyPath":"title","message":"Required."}]}',
+            )),
+        ]);
+        $rest->requestPath('/pieces', 'POST');
+
+        $this->expectException(AssertionFailedException::class);
+        $this->expectExceptionMessage('Expected response code 201, got 422. Request: POST /pieces. Response: {"violations":[{"propertyPath":"title","message":"Required."}]}');
+        $rest->assertResponseCodeIs(201);
+    }
+
     public function testTheBundleProvidesRestWithoutAnMcpEndpoint(): void
     {
         $kernel = new TestingKernel('test', true);

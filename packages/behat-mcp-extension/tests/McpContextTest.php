@@ -9,10 +9,40 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class McpContextTest extends TestCase
 {
+    public function testUnexpectedStatusReportsTheToolAndJsonRpcError(): void
+    {
+        $context = $this->createContext($this->response(1, ['error' => [
+            'code' => -32602,
+            'message' => 'Invalid arguments.',
+            'data' => ['pointer' => '/title'],
+        ]], status: 400));
+        $context->callTool('create_piece');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Expected MCP HTTP status 200, got 400. MCP operation: tools/call create_piece. Response: {"code":-32602,"message":"Invalid arguments.","data":{"pointer":"/title"}}');
+        $context->assertSuccess();
+    }
+
+    #[TestWith(['text/plain'])]
+    #[TestWith(['application/json'])]
+    #[TestWith(['text/event-stream'])]
+    public function testUnexpectedStatusTruncatesAnUndecodableResponse(string $contentType): void
+    {
+        $excerpt = str_repeat('x', 2048);
+        $context = $this->createContext(new Response(503, ['Content-Type' => $contentType], $excerpt.'truncated'));
+        $context->sendRequest('server/discover');
+
+        $this->expectException(RuntimeException::class);
+        $message = 'Expected MCP HTTP status 200, got 503. MCP operation: server/discover. Response: '.$excerpt.'…';
+        $this->expectExceptionMessageMatches('/^'.preg_quote($message, '/').'$/D');
+        $context->assertStatus(200);
+    }
+
     public function testScalarAssertionPreservesTheJsonType(): void
     {
         $context = $this->createContext($this->response(1, ['result' => [

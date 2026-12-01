@@ -19,18 +19,10 @@ final class KernelHttpClient implements ClientInterface
     private bool $authenticationSelected = false;
 
     public function __construct(
-        private KernelInterface $kernel,
+        private readonly KernelInterface $kernel,
         private readonly bool $requireAuthenticationSelection = false,
         private readonly string $authenticationHeader = 'X-Email',
     ) {
-    }
-
-    public function setKernel(KernelInterface $kernel): void
-    {
-        $this->kernel = $kernel;
-        $this->browser = null;
-        $this->authenticationSelected = false;
-        $this->email = null;
     }
 
     public function authenticateAs(?string $email): void
