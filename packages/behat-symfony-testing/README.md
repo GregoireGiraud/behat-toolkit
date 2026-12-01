@@ -17,6 +17,17 @@ Sélectionnez un acteur avec `I log in as "tester@example.test"` ou `I am unauth
 
 Le contexte REST applique `application/ld+json`, avec `application/merge-patch+json` pour PATCH. Un en-tête `Content-Type` fourni par le scénario a priorité. Les options `json_content_type`, `patch_content_type`, `authentication_header` et `require_authentication_selection` sous `behat_symfony_testing` permettent de changer les valeurs par défaut.
 
+`the response code is 200 and the property "total" is equal to 3` vérifie le statut HTTP et une propriété JSON entière. `the response code is 422 with the following violations:` compare toutes les violations dans l'ordre avec les colonnes `field`, `code` et `message`. Une cellule `code` vide attend la valeur JSON `null`.
+
+Le step Problem Details vérifie le statut HTTP, le type de problème et le média `application/problem+json`. Il vérifie aussi le statut du document lorsqu'il est présent. La docstring facultative accepte des propriétés standard et des extensions, avec les mêmes comparaisons partielles qu'Imbo. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html#section-3)
+
+```gherkin
+Then the response code is 403 with problem type "/errors/operation/unavailable":
+"""json
+{ "detail": "This operation is not available for this resource in its current state." }
+"""
+```
+
 ## MCP et isolation
 
 Installez le [paquet MCP](../behat-mcp-extension/README.md), puis renseignez l'URL dans la configuration de test. Rendez `McpContext` et, pour la découverte, `McpDiscoveryContext` disponibles à la suite.

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ggiraud\BehatSymfony;
 
+use Behat\Gherkin\Node\PyStringNode;
+use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Ggiraud\BehatScenario\ScenarioVariables;
 use GuzzleHttp\HandlerStack;
@@ -59,10 +61,46 @@ final class RestContext extends ApiContext
         }
     }
 
-    #[\Override]
-    public function getResponseBody(): array|\stdClass
+    #[Then('the response code is :status and the property :property is equal to :count')]
+    public function assertStatusWithCount(int $status, string $property, int $count): void
     {
-        return parent::getResponseBody();
+        $this->assertResponseCodeIs($status);
+        $this->assertJsonProperties([$property => $count]);
+    }
+
+    #[Then('the response code is 422 with the following violations:')]
+    public function assertViolations(TableNode $table): void
+    {
+        $this->assertResponseCodeIs(422);
+        $violations = $table->getHash();
+        $expected = ['violations' => '@arrayLength('.\count($violations).')'];
+        foreach ($violations as $index => $violation) {
+            $expected[sprintf('violations[%d]', $index)] = [
+                'propertyPath' => $violation['field'],
+                'code' => '' === $violation['code'] ? null : $violation['code'],
+                'message' => $violation['message'],
+            ];
+        }
+
+        $this->assertJsonProperties($expected);
+    }
+
+    #[Then('the response code is :status with problem type :type')]
+    #[Then('the response code is :status with problem type :type:')]
+    public function assertProblem(int $status, string $type, ?PyStringNode $details = null): void
+    {
+        $this->assertResponseCodeIs($status);
+        $this->assertResponseHeaderMatches('Content-Type', '~^application/problem\+json\s*(?:;|$)~i');
+
+        $expected = ['type' => $type];
+        if (\array_key_exists('status', (array) $this->getResponseBody())) {
+            $expected['status'] = $status;
+        }
+        $this->assertJsonProperties($expected);
+
+        if (null !== $details) {
+            $this->assertResponseBodyContainsJson($details);
+        }
     }
 
     #[Then('I save the response property :property as :name')]
@@ -81,6 +119,12 @@ final class RestContext extends ApiContext
     {
         $this->requireResponse();
         fwrite(\STDOUT, (string) $this->response?->getBody().\PHP_EOL);
+    }
+
+    /** @param array<string, mixed> $expected */
+    private function assertJsonProperties(array $expected): void
+    {
+        $this->assertResponseBodyContainsJson(new PyStringNode([json_encode($expected, \JSON_THROW_ON_ERROR)], 0));
     }
 
     #[\Override]

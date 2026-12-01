@@ -31,6 +31,29 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 final class KernelIntegrationTest extends TestCase
 {
+    public function testProblemDetailsCanCheckInstanceAndExtensions(): void
+    {
+        $rest = new RestContext(new KernelHttpClient(new TestingKernel('test', true)));
+        $rest->initializeClient([
+            'base_uri' => 'http://localhost',
+            'handler' => static fn (): FulfilledPromise => new FulfilledPromise(new Response(
+                409,
+                ['Content-Type' => 'application/problem+json; charset=UTF-8'],
+                '{"type":"/errors/conflict","instance":"/requests/42","code":"already-exists","detail":"Conflict."}',
+            )),
+        ]);
+        $rest->setArrayContainsComparator(new ArrayContainsComparator());
+        $rest->requestPath('/conflict');
+
+        $rest->assertProblem(409, '/errors/conflict');
+        $rest->assertProblem(409, '/errors/conflict', new PyStringNode([
+            '{"instance":"/requests/42","code":"already-exists","detail":"Conflict."}',
+        ], 0));
+
+        $this->expectException(AssertionFailedException::class);
+        $rest->assertProblem(409, '/errors/other');
+    }
+
     public function testUnexpectedRestStatusReportsTheRequestAndViolations(): void
     {
         $rest = new RestContext(new KernelHttpClient(new TestingKernel('test', true)));
@@ -201,7 +224,7 @@ final class KernelIntegrationTest extends TestCase
 
     public function testUnknownPathVariableStartingWithHexDigitsIsRejected(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Unknown scenario value: dead');
 
         new ScenarioVariables()->expandPath('/%dead%');
