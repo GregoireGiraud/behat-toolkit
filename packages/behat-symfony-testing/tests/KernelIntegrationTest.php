@@ -175,6 +175,7 @@ final class KernelIntegrationTest extends TestCase
             'handler' => static fn (RequestInterface $request): FulfilledPromise => new FulfilledPromise(
                 new Response(200, body: json_encode([
                     'path' => $request->getUri()->getPath(),
+                    'query' => $request->getUri()->getQuery(),
                     'contentType' => $request->getHeaderLine('Content-Type'),
                     'body' => (string) $request->getBody(),
                 ], \JSON_THROW_ON_ERROR)),
@@ -182,13 +183,28 @@ final class KernelIntegrationTest extends TestCase
         ]);
         $rest->setArrayContainsComparator(new ArrayContainsComparator());
         $values->set('path', 'with/slash');
+        $values->set('ab', 'test');
         $values->set('value', false);
         $rest->setRequestHeader('Authorization', 'Bearer fixture');
         $rest->setRequestBody('{"flag":"%value%"}');
-        $rest->requestPath('/%path%', 'PATCH');
+        $query = 'title=r%C3%A9p%C3%A9tition&school=%C3%A9cole%20de';
+        $rest->requestPath('/%path%/%ab%face?'.$query, 'PATCH');
         self::assertTrue($rest->assertResponseBodyContainsJson(new PyStringNode([
-            '{"path":"/with%2Fslash","contentType":"application/merge-patch+json","body":"{\"flag\":false}"}',
+            json_encode([
+                'path' => '/with%2Fslash/testface',
+                'query' => $query,
+                'contentType' => 'application/merge-patch+json',
+                'body' => '{"flag":false}',
+            ], \JSON_THROW_ON_ERROR),
         ], 0)));
+    }
+
+    public function testUnknownPathVariableStartingWithHexDigitsIsRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown scenario value: dead');
+
+        new ScenarioVariables()->expandPath('/%dead%');
     }
 }
 

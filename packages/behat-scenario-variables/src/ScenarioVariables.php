@@ -30,14 +30,36 @@ final class ScenarioVariables
 
     public function expandPath(string $path): string
     {
-        return preg_replace_callback('/%([A-Za-z_][\w.-]*)%/', function (array $matches): string {
-            $value = $this->get($matches[1]);
-            if (!\is_string($value) && !\is_int($value)) {
-                throw new \InvalidArgumentException('A path placeholder requires a string or integer: '.$matches[1]);
+        $expanded = '';
+        $cursor = 0;
+        while (preg_match('/%([A-Za-z_][\w.-]*)%|%[0-9A-Fa-f]{2}/', $path, $matches, \PREG_OFFSET_CAPTURE, $cursor)) {
+            [$token, $offset] = $matches[0];
+            $expanded .= substr($path, $cursor, $offset - $cursor);
+            $name = $matches[1][0] ?? null;
+            $tokenEnd = $offset + \strlen($token);
+
+            // An encoded byte followed by text can share a delimiter with the next token.
+            $encodedByte = null === $name || (
+                !\array_key_exists($name, $this->values)
+                && preg_match('/^[0-9A-Fa-f]{2}/', $name)
+                && preg_match('/\G%(?:[0-9A-Fa-f]{2}|[A-Za-z_][\w.-]*%)/', $path, offset: $tokenEnd - 1)
+            );
+            if ($encodedByte) {
+                $expanded .= substr($token, 0, 3);
+                $cursor = $offset + 3;
+                continue;
             }
 
-            return rawurlencode((string) $value);
-        }, $path) ?? throw new \RuntimeException('Could not expand the request path.');
+            $value = $this->get($name);
+            if (!\is_string($value) && !\is_int($value)) {
+                throw new \InvalidArgumentException('A path placeholder requires a string or integer: '.$name);
+            }
+
+            $expanded .= rawurlencode((string) $value);
+            $cursor = $tokenEnd;
+        }
+
+        return $expanded.substr($path, $cursor);
     }
 
     public function expand(mixed $value): mixed

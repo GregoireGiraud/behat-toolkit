@@ -59,6 +59,12 @@ final class RestContext extends ApiContext
         }
     }
 
+    #[\Override]
+    public function getResponseBody(): array|\stdClass
+    {
+        return parent::getResponseBody();
+    }
+
     #[Then('I save the response property :property as :name')]
     public function saveResponseProperty(string $property, string $name): void
     {
