@@ -40,3 +40,7 @@ behat_symfony_testing:
 Le kernel Symfony fournit une même instance de `KernelHttpClient` et de `ScenarioVariables` aux contextes REST et MCP. Les placeholders `%nom%` servent à transmettre une valeur obtenue pendant le scénario, par exemple l'identifiant d'une ressource créée. FriendsOfBehat renouvelle le conteneur après chaque scénario. Pour annuler les écritures, activez le bundle DAMA et son extension Behat, puis préparez le schéma et les fixtures avant de lancer les scénarios.
 
 Lancez `composer install` puis `composer test` dans ce répertoire. Le test autonome utilise SQLite et couvre le partage de l'acteur et des écritures entre REST et MCP, le rollback DAMA et le renouvellement des variables.
+
+## Couverture MCP
+
+Activer la commande dans la configuration de test avec `behat_symfony_testing.mcp_coverage.enabled: true` lorsque `mcp_endpoint` est configuré. Le bundle fournit alors `bin/console --env=test ops:mcp:coverage`. Renseigner `mcp_coverage.email` si le catalogue exige un compte de test et `mcp_coverage.features_directory` si les features se trouvent ailleurs que dans `tests/Behat/Mcp`. Préparer les fixtures du compte avant de lancer la commande en mode réel. L'option `--inventory` accepte un catalogue JSON exporté depuis le mode réel.
