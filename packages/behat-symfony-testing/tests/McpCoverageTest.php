@@ -7,8 +7,9 @@ use Behat\Gherkin\Keywords\CachedArrayKeywords;
 use Behat\Gherkin\Lexer;
 use Behat\Gherkin\Node\FeatureNode;
 use Behat\Gherkin\Parser;
-use Ggiraud\BehatMcp\Coverage\CoverageReport;
-use Ggiraud\BehatMcp\Coverage\FeatureCalls;
+use Ggiraud\BehatSymfony\Coverage\FeatureScenarios;
+use Ggiraud\BehatSymfony\Coverage\Mcp\CoverageReport;
+use Ggiraud\BehatSymfony\Coverage\Mcp\FeatureCalls;
 use PHPUnit\Framework\TestCase;
 
 final class McpCoverageTest extends TestCase
@@ -62,7 +63,8 @@ final class McpCoverageTest extends TestCase
         $this->assertInstanceOf(FeatureNode::class, $feature);
         $schema = (object) ['properties' => (object) ['iri' => new stdClass(), 'filter' => new stdClass()], 'required' => ['iri']];
         $inventory = array_map(static fn (string $name): stdClass => (object) ['name' => $name, 'inputSchema' => $schema], ['second', 'absent', 'first']);
-        $report = new CoverageReport()->build($inventory, new FeatureCalls()->extract($feature, 'mcp.feature'));
+        $scenarios = new FeatureScenarios()->extract($feature, 'mcp.feature');
+        $report = new CoverageReport()->build($inventory, new FeatureCalls()->extract($scenarios));
 
         $this->assertSame(['absent'], $report['missing']);
         $this->assertSame(['first', 'second'], array_values(array_diff(array_keys($report['tools']), $report['missing'])));

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatMcp\Coverage;
+namespace Ggiraud\BehatSymfony\Coverage\Mcp;
 
 /**
  * @phpstan-type ToolCoverage array{calls: list<CoverageCall>, assertions: int, assertedCalls: int, outcomes: array{success: int, isError: int, jsonRpcError: int}, codes: list<string>, rpcCodes: list<int>, fields: list<string>, required: array<string, int>, optional: array<string, int>, undeclared: array<string, int>}

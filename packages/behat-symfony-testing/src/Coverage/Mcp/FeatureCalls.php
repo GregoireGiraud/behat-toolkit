@@ -2,14 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatMcp\Coverage;
+namespace Ggiraud\BehatSymfony\Coverage\Mcp;
 
 use Behat\Behat\Definition\Pattern\Policy\TurnipPatternPolicy;
-use Behat\Gherkin\Node\FeatureNode;
-use Behat\Gherkin\Node\OutlineNode;
 use Behat\Gherkin\Node\PyStringNode;
-use Behat\Gherkin\Node\RuleNode;
 use Behat\Gherkin\Node\StepNode;
+use Ggiraud\BehatSymfony\Coverage\FeatureScenario;
 use Mcp\Schema\JsonRpc\Error;
 
 /**
@@ -24,58 +22,36 @@ final readonly class FeatureCalls
         $this->patterns = new TurnipPatternPolicy();
     }
 
-    /** @return \Generator<int, CoverageCall> */
-    public function extract(FeatureNode $feature, string $file): \Generator
-    {
-        yield from $this->walk($feature, $file, [], []);
-    }
-
     /**
-     * @param list<StepNode> $background
-     * @param list<string>   $tags
+     * @param iterable<FeatureScenario> $scenarios
      *
      * @return \Generator<int, CoverageCall>
      */
-    private function walk(FeatureNode|RuleNode $node, string $file, array $background, array $tags): \Generator
+    public function extract(iterable $scenarios): \Generator
     {
-        $background = [...$background, ...array_values($node->getBackground()?->getSteps() ?? [])];
-        $tags = [...$tags, ...$node->getTags()];
+        foreach ($scenarios as $scenario) {
+            $call = null;
+            foreach ($scenario->steps as $step) {
+                $stepCall = $this->operation($step, $scenario->file);
+                if (null !== $stepCall) {
+                    if (null !== $call) {
+                        yield new CoverageCall(...$call);
+                    }
 
-        foreach ($node->getExecutableChildren() as $child) {
-            if ($child instanceof RuleNode) {
-                yield from $this->walk($child, $file, $background, $tags);
-
-                continue;
+                    [$method, $tool, $arguments] = $stepCall;
+                    $call = [
+                        'method' => $method, 'tool' => $tool, 'arguments' => $arguments,
+                        'file' => $scenario->file, 'line' => $step->getLine(), 'example' => $scenario->exampleLine,
+                        'tags' => $scenario->tags, 'assertions' => 0, 'outcomes' => [],
+                        'codes' => [], 'rpcCodes' => [], 'fields' => [],
+                    ];
+                } elseif (null !== $call) {
+                    $this->assertion($call, $step);
+                }
             }
 
-            foreach ($child instanceof OutlineNode ? $child->getExamples() : [$child] as $scenario) {
-                $example = $child instanceof OutlineNode ? $scenario->getLine() : null;
-                $scenarioTags = array_values(array_unique([...$tags, ...$scenario->getTags()]));
-                sort($scenarioTags, \SORT_STRING);
-                $call = null;
-
-                foreach ([...$background, ...$scenario->getSteps()] as $step) {
-                    $stepCall = $this->operation($step, $file);
-                    if (null !== $stepCall) {
-                        if (null !== $call) {
-                            yield new CoverageCall(...$call);
-                        }
-
-                        [$method, $tool, $arguments] = $stepCall;
-                        $call = [
-                            'method' => $method, 'tool' => $tool, 'arguments' => $arguments,
-                            'file' => $file, 'line' => $step->getLine(), 'example' => $example,
-                            'tags' => $scenarioTags, 'assertions' => 0, 'outcomes' => [],
-                            'codes' => [], 'rpcCodes' => [], 'fields' => [],
-                        ];
-                    } elseif (null !== $call) {
-                        $this->assertion($call, $step);
-                    }
-                }
-
-                if (null !== $call) {
-                    yield new CoverageCall(...$call);
-                }
+            if (null !== $call) {
+                yield new CoverageCall(...$call);
             }
         }
     }

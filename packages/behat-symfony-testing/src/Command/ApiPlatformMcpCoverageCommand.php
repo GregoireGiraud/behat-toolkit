@@ -4,50 +4,45 @@ declare(strict_types=1);
 
 namespace Ggiraud\BehatSymfony\Command;
 
-use Behat\Gherkin\GherkinCompatibilityMode;
-use Behat\Gherkin\Keywords\CachedArrayKeywords;
-use Behat\Gherkin\Lexer;
-use Behat\Gherkin\Parser;
-use Ggiraud\BehatMcp\Coverage\CoverageCall;
-use Ggiraud\BehatMcp\Coverage\CoverageReport;
-use Ggiraud\BehatMcp\Coverage\FeatureCalls;
-use Ggiraud\BehatMcp\McpClient;
-use Ggiraud\BehatSymfony\KernelHttpClient;
+use Ggiraud\BehatSymfony\Coverage\FeatureScenarios;
+use Ggiraud\BehatSymfony\Coverage\Mcp\CoverageReport;
+use Ggiraud\BehatSymfony\Coverage\Mcp\FeatureCalls;
+use Mcp\Capability\Registry;
+use Mcp\Capability\Registry\Loader\LoaderInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\Option;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\Filesystem\Path;
-use Symfony\Component\Finder\Finder;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /** @phpstan-import-type Report from CoverageReport */
 #[AsCommand(name: 'ops:mcp:coverage', description: 'Check MCP tool coverage in Behat features')]
-final readonly class McpCoverageCommand
+final readonly class ApiPlatformMcpCoverageCommand
 {
     public function __construct(
-        private McpClient $client,
-        private KernelHttpClient $http,
-        private string $projectDir,
-        private string $featuresDirectory,
-        private ?string $email,
+        #[Autowire(service: 'api_platform.mcp.loader')] private LoaderInterface $loader,
+        #[Autowire('%kernel.project_dir%')] private string $projectDir,
     ) {
     }
 
     public function __invoke(
         SymfonyStyle $io,
         #[Option('Read the tool inventory from a JSON file')] ?string $inventory = null,
-        #[Option('Export the live tool inventory to a JSON file')] ?string $exportInventory = null,
+        #[Option('Export the configured tool inventory to a JSON file')] ?string $exportInventory = null,
         #[Option('Write the coverage report to a JSON file')] ?string $jsonReport = null,
         #[Option('Report missing coverage without failing')] bool $noFail = false,
     ): int {
         try {
             if (null !== $inventory && null !== $exportInventory) {
-                throw new \RuntimeException('--export-inventory requires live discovery.');
+                throw new \RuntimeException('--export-inventory requires the configured registry.');
             }
 
-            $tools = null === $inventory ? $this->discoverTools() : $this->readInventory($inventory);
-            $report = new CoverageReport()->build($tools, $this->featureCalls());
+            $tools = null === $inventory
+                ? $this->decodeInventory(json_encode(array_values(new Registry(loader: $this->loader)->getTools()->references), \JSON_THROW_ON_ERROR))
+                : $this->readInventory($inventory);
+            $scenarios = new FeatureScenarios()->read($this->projectDir.'/tests/Behat/Mcp', $this->projectDir);
+            $report = new CoverageReport()->build($tools, new FeatureCalls()->extract($scenarios));
             if (null !== $exportInventory) {
                 usort($tools, static fn (\stdClass $left, \stdClass $right): int => strcmp($left->name, $right->name));
                 $this->writeJson($exportInventory, $tools);
@@ -75,52 +70,25 @@ final readonly class McpCoverageCommand
     }
 
     /** @return list<\stdClass> */
-    private function discoverTools(): array
-    {
-        $this->http->authenticateAs($this->email);
-
-        try {
-            return $this->client->listTools();
-        } finally {
-            try {
-                $this->client->close();
-            } finally {
-                $this->http->authenticateAs(null);
-            }
-        }
-    }
-
-    /** @return list<\stdClass> */
     private function readInventory(string $path): array
     {
         $contents = file_get_contents($path);
         if (false === $contents) {
             throw new \RuntimeException('Cannot read inventory '.$path.'.');
         }
+
+        return $this->decodeInventory($contents);
+    }
+
+    /** @return list<\stdClass> */
+    private function decodeInventory(string $contents): array
+    {
         $inventory = json_decode($contents, flags: JSON_THROW_ON_ERROR);
         if (!is_array($inventory) || !array_is_list($inventory) || array_filter($inventory, static fn (mixed $tool): bool => $tool instanceof \stdClass) !== $inventory) {
             throw new \RuntimeException('Expected an inventory JSON array of MCP tool definitions.');
         }
 
         return $inventory;
-    }
-
-    /** @return \Generator<int, CoverageCall> */
-    private function featureCalls(): \Generator
-    {
-        $root = $this->projectDir;
-        $parser = new Parser(new Lexer(CachedArrayKeywords::withDefaultKeywords()), GherkinCompatibilityMode::GHERKIN_42);
-        $extractor = new FeatureCalls();
-        $files = Finder::create()->files()->name('*.feature')->in($this->featuresDirectory)->sortByName();
-        foreach ($files as $file) {
-            $path = Path::makeRelative($file->getPathname(), $root);
-            $feature = $parser->parseFile($file->getPathname());
-            if (null === $feature) {
-                throw new \RuntimeException('Expected a feature in '.$path.'.');
-            }
-
-            yield from $extractor->extract($feature, $path);
-        }
     }
 
     private function writeJson(string $path, mixed $value): void

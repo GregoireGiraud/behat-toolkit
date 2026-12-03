@@ -43,4 +43,6 @@ Lancez `composer install` puis `composer test` dans ce répertoire. Le test auto
 
 ## Couverture MCP
 
-Activer la commande dans la configuration de test avec `behat_symfony_testing.mcp_coverage.enabled: true` lorsque `mcp_endpoint` est configuré. Le bundle fournit alors `bin/console --env=test ops:mcp:coverage`. Renseigner `mcp_coverage.email` si le catalogue exige un compte de test et `mcp_coverage.features_directory` si les features se trouvent ailleurs que dans `tests/Behat/Mcp`. Préparer les fixtures du compte avant de lancer la commande en mode réel. L'option `--inventory` accepte un catalogue JSON exporté depuis le mode réel.
+Pour la convention API Platform, enregistrer `Ggiraud\BehatSymfony\Command\ApiPlatformMcpCoverageCommand` comme service autowiré et autoconfiguré en environnement de test. La commande `bin/console --env=test ops:mcp:coverage` lit les métadonnées via le chargeur MCP d'API Platform et analyse les features dans `tests/Behat/Mcp`. L'option `--inventory` accepte un catalogue JSON issu de `--export-inventory`.
+
+`FeatureScenarios` lit les features et déroule les scénarios, leurs exemples, leurs tags et leurs étapes communes. L’analyse MCP consomme ces scénarios pour reconnaître les appels et leur rattacher les assertions.

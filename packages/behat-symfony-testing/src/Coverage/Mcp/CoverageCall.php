@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatMcp\Coverage;
+namespace Ggiraud\BehatSymfony\Coverage\Mcp;
 
 final readonly class CoverageCall
 {
