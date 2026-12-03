@@ -99,6 +99,49 @@ final class McpClient
         return $this->post($method, $params);
     }
 
+    /** @return list<\stdClass> */
+    public function listTools(): array
+    {
+        $tools = [];
+        $cursors = [];
+        $params = new \stdClass();
+        while (true) {
+            $response = $this->request('tools/list', $params);
+            if (200 !== $response->http->getStatusCode()) {
+                throw new \RuntimeException($response->diagnostic());
+            }
+
+            $result = $response->result();
+            if (!\is_array($result->tools ?? null)) {
+                throw new \RuntimeException('Expected a list of MCP tools.');
+            }
+
+            foreach ($result->tools as $tool) {
+                if (!$tool instanceof \stdClass || !\is_string($tool->name ?? null) || !preg_match('/^[A-Za-z0-9_.-]{1,128}$/D', $tool->name)) {
+                    throw new \RuntimeException('Invalid MCP tool name: '.json_encode($tool));
+                }
+                if (isset($tools[':'.$tool->name])) {
+                    throw new \RuntimeException('Duplicate MCP tool: '.$tool->name);
+                }
+
+                $this->assertUsableTool($tool->name);
+                $tools[':'.$tool->name] = $tool;
+            }
+
+            $cursor = $result->nextCursor ?? null;
+            if (null === $cursor) {
+                return array_values($tools);
+            }
+
+            if (!\is_string($cursor) || isset($cursors[$cursor])) {
+                throw new \RuntimeException('Invalid or repeated MCP tools cursor.');
+            }
+
+            $cursors[$cursor] = true;
+            $params->cursor = $cursor;
+        }
+    }
+
     public function close(): void
     {
         try {

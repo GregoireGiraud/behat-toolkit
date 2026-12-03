@@ -53,6 +53,46 @@ final class McpClientTest extends TestCase
         $client->request('tools/list');
     }
 
+    public function testListsEveryPageAndPassesTheCursorToTheNextRequest(): void
+    {
+        $handler = HandlerStack::create(new MockHandler([
+            $this->toolPage(1, 'first', 'page-two'),
+            $this->toolPage(2, 'second'),
+        ]));
+        $requests = [];
+        $handler->push(Middleware::history($requests));
+        $client = new McpClient(new Client(['handler' => $handler]), 'http://localhost/mcp');
+
+        self::assertSame(['first', 'second'], array_column($client->listTools(), 'name'));
+        self::assertCount(2, $requests);
+        self::assertSame('page-two', json_decode((string) $requests[1]['request']->getBody(), flags: JSON_THROW_ON_ERROR)->params->cursor);
+    }
+
+    public function testRejectsARepeatedCursor(): void
+    {
+        $handler = new MockHandler([
+            $this->toolPage(1, 'first', 'repeated'),
+            $this->toolPage(2, 'second', 'repeated'),
+        ]);
+        $client = new McpClient(new Client(['handler' => HandlerStack::create($handler)]), 'http://localhost/mcp');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Invalid or repeated MCP tools cursor.');
+        $client->listTools();
+    }
+
+    private function toolPage(int $id, string $name, ?string $cursor = null): Response
+    {
+        $result = ['tools' => [['name' => $name, 'inputSchema' => ['type' => 'object']]]];
+        if (null !== $cursor) {
+            $result['nextCursor'] = $cursor;
+        }
+
+        return new Response(200, ['Content-Type' => 'application/json'], json_encode([
+            'jsonrpc' => '2.0', 'id' => $id, 'result' => $result,
+        ], JSON_THROW_ON_ERROR));
+    }
+
     private function initializeResponse(int $id, string $session): Response
     {
         return new Response(200, ['Content-Type' => 'application/json', 'Mcp-Session-Id' => $session], json_encode([

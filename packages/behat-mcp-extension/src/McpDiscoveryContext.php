@@ -42,37 +42,8 @@ final class McpDiscoveryContext implements ArrayContainsComparatorAwareContext
     public function listTools(): void
     {
         $this->tools = [];
-        $cursors = [];
-        $params = new \stdClass();
-        while (true) {
-            $result = $this->client->request('tools/list', $params)->result();
-            if (!\is_array($result->tools ?? null)) {
-                throw new \RuntimeException('Expected a list of MCP tools.');
-            }
-
-            foreach ($result->tools as $tool) {
-                if (!$tool instanceof \stdClass || !\is_string($tool->name ?? null) || !preg_match('/^[A-Za-z0-9_.-]{1,128}$/D', $tool->name)) {
-                    throw new \RuntimeException('Invalid MCP tool name: '.json_encode($tool));
-                }
-                if (isset($this->tools[':'.$tool->name])) {
-                    throw new \RuntimeException('Duplicate MCP tool: '.$tool->name);
-                }
-
-                $this->client->assertUsableTool($tool->name);
-                $this->tools[':'.$tool->name] = $tool;
-            }
-
-            $cursor = $result->nextCursor ?? null;
-            if (null === $cursor) {
-                return;
-            }
-
-            if (!\is_string($cursor) || isset($cursors[$cursor])) {
-                throw new \RuntimeException('Invalid or repeated MCP tools cursor.');
-            }
-
-            $cursors[$cursor] = true;
-            $params->cursor = $cursor;
+        foreach ($this->client->listTools() as $tool) {
+            $this->tools[':'.$tool->name] = $tool;
         }
     }
 
