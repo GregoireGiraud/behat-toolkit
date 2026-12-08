@@ -16,6 +16,8 @@ final class KernelHttpClient implements ClientInterface
 {
     private ?KernelBrowser $browser = null;
     private ?string $email = null;
+    /** @var list<string> */
+    private array $scopes = ['*'];
     private bool $authenticationSelected = false;
 
     public function __construct(
@@ -25,10 +27,12 @@ final class KernelHttpClient implements ClientInterface
     ) {
     }
 
-    public function authenticateAs(?string $email): void
+    /** @param list<string> $scopes */
+    public function authenticateAs(?string $email, array $scopes = ['*']): void
     {
         $this->authenticationSelected = true;
         $this->email = $email;
+        $this->scopes = $scopes;
     }
 
     #[\Override]
@@ -53,6 +57,9 @@ final class KernelHttpClient implements ClientInterface
             $request = $request->withoutHeader($this->authenticationHeader);
         } elseif (null !== $this->email && !$hasAuthenticationHeader) {
             $request = $request->withHeader($this->authenticationHeader, $this->email);
+        }
+        if (null !== $this->email && !$hasAuthorization && !$request->hasHeader('X-Test-Scopes')) {
+            $request = $request->withHeader('X-Test-Scopes', [] === $this->scopes ? 'none' : implode(' ', $this->scopes));
         }
 
         $server = [];
