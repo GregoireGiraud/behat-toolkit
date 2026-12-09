@@ -15,6 +15,8 @@ $optional = [ErrorType::DEV_DEPENDENCY_IN_PROD];
 
 return $config
     ->ignoreUnknownFunctions(['Symfony\Component\DependencyInjection\Loader\Configurator\service'])
+    ->ignoreErrorsOnPackage('friends-of-behat/symfony-extension', [ErrorType::UNUSED_DEPENDENCY])
+    ->ignoreErrorsOnPackage('symfony/browser-kit', [ErrorType::UNUSED_DEPENDENCY])
     ->ignoreErrorsOnPackageAndPath('ggiraud/behat-mcp-extension', 'src/BehatSymfonyTestingBundle.php', $optional)
     ->ignoreErrorsOnPackageAndPath('mcp/sdk', 'src/Command/ApiPlatformMcpCoverageCommand.php', $optional)
     ->ignoreErrorsOnPackageAndPath('mcp/sdk', 'src/Coverage/Mcp/FeatureCalls.php', $optional)

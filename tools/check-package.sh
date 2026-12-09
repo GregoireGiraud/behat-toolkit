@@ -21,8 +21,7 @@ if [[ $package != behat-scenario-variables ]]; then
     composer licenses --format=json | php "$root/tools/check-licenses.php"
     composer test
     "$root/vendor/bin/composer-dependency-analyser" --composer-json "$COMPOSER" \
-        --config "$root/tools/composer-dependency-analyser.php" \
-        --ignore-unused-deps
+        --config "$root/tools/composer-dependency-analyser.php"
 fi
 
 if [[ $resolution == highest ]]; then

@@ -42,7 +42,7 @@
         "ggiraud/behat-mcp-extension": "^0.1",
         "mcp/sdk": "^0.9",
         "phpunit/phpunit": "^13.4",
-        "symfony/error-handler": "^8.1",
+        "symfony/error-handler": "^8.1.10",
         "symfony/process": "^8.1",
         "symfony/routing": "^8.1",
         "symfony/serializer": "^8.1",
