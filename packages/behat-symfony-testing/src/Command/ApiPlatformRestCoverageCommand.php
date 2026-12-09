@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ggiraud\BehatSymfony\Command;
 
+use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
+use ApiPlatform\Metadata\Resource\Factory\ResourceNameCollectionFactoryInterface;
 use ApiPlatform\OpenApi\Factory\OpenApiFactoryInterface;
 use Ggiraud\BehatSymfony\Coverage\FeatureScenarios;
 use Ggiraud\BehatSymfony\Coverage\Rest\OpenApiInventory;
@@ -16,6 +18,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Path;
+use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 #[AsCommand(name: 'ops:api:coverage', description: 'Check HTTP API operation coverage in Behat features')]
@@ -23,6 +26,9 @@ final readonly class ApiPlatformRestCoverageCommand
 {
     public function __construct(
         private OpenApiFactoryInterface $openApiFactory,
+        private ResourceNameCollectionFactoryInterface $resourceNames,
+        private ResourceMetadataCollectionFactoryInterface $resourceMetadata,
+        private RouterInterface $router,
         private NormalizerInterface $normalizer,
         #[Autowire('%kernel.project_dir%')] private string $projectDir,
         private ClockInterface $clock,
@@ -56,7 +62,7 @@ final readonly class ApiPlatformRestCoverageCommand
         $specVersion = '3';
         $data = $this->normalizer->normalize($this->openApiFactory->__invoke(['spec_version' => $specVersion]), 'json', ['spec_version' => $specVersion]);
 
-        return $this->decode(json_encode($data, \JSON_THROW_ON_ERROR));
+        return new ApiPlatformOperationTypes($this->resourceNames, $this->resourceMetadata, $this->router)->annotate($this->decode(json_encode($data, \JSON_THROW_ON_ERROR)));
     }
 
     /** @return array<string, mixed> */

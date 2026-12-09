@@ -46,10 +46,19 @@ final class CoverageReportTest extends TestCase
         $this->assertStringEndsWith("}\n", $first);
         $this->assertSame(['kind' => 'rest', 'inventoryHash' => 'abc'], $data['meta']);
         $this->assertSame(['meta', 'summary', 'items', 'unmatched', 'other'], array_keys($data));
-        $this->assertSame(['id', 'access', 'covered', 'method', 'calls'], array_keys($data['items'][0]));
+        $this->assertSame(['id', 'access', 'covered', 'details', 'calls'], array_keys($data['items'][0]));
+        $this->assertSame(['method' => 'GET'], $data['items'][0]['details']);
+        $this->assertSame(['file', 'line', 'example', 'scenario', 'tags', 'details'], array_keys($data['items'][0]['calls'][0]));
         $this->assertSame('/api/é/{id}', $data['items'][0]['calls'][0]['file']);
         $this->assertSame('GET /missing', $data['unmatched'][0]['label']);
         $this->assertStringContainsString('"other": {', $first);
+    }
+
+    public function testItemWithoutDetailsStillSerialisesAnObject(): void
+    {
+        $json = new JsonReporter()->render(new CoverageDocument('rest', 'abc', [new CoverageItem('alpha', AccessKind::Read, [])], [], []));
+
+        $this->assertStringContainsString('"details": {}', $json);
     }
 
     public function testJsonReportCarriesTheGenerationDateInUtc(): void

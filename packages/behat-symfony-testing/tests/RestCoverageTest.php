@@ -20,6 +20,7 @@ use Ggiraud\BehatSymfony\Coverage\Rest\RestCall;
 use Ggiraud\BehatSymfony\Coverage\Rest\RestCalls;
 use Ggiraud\BehatSymfony\Coverage\Rest\RestCoverageReport;
 use Ggiraud\BehatSymfony\Coverage\Rest\RestFocus;
+use Ggiraud\BehatSymfony\Coverage\Rest\RestOperation;
 use Ggiraud\BehatSymfony\Coverage\Rest\RestSelection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -51,6 +52,62 @@ final class RestCoverageTest extends TestCase
         $this->assertSame(AccessKind::Read, $operations['GET /api/pieces']->access());
         $this->assertSame(AccessKind::Write, $operations['PATCH /api/pieces/{id}']->access());
         $this->assertSame(AccessKind::Destructive, $operations['DELETE /api/pieces/{id}']->access());
+    }
+
+    /**
+     * @param array<string, mixed> $operation
+     * @param list<string>         $filters
+     */
+    #[DataProvider('readOperations')]
+    public function testReadsAreClassifiedFromTheDeclaredTypeThenTheResponseSchemaThenThePath(string $path, array $operation, OperationType $type, string $name, array $filters): void
+    {
+        $document = [
+            'paths' => [$path => ['get' => $operation]],
+            'components' => ['schemas' => [
+                'Resource' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']]],
+                'Page' => ['type' => 'object', 'properties' => ['hydra:member' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/Resource']]]],
+                'Loop' => ['allOf' => [['$ref' => '#/components/schemas/Loop']]],
+            ]],
+        ];
+
+        [$read] = new OpenApiInventory()->operations($document);
+
+        $this->assertSame([$type, $name, $filters], [$read->type, $read->name(), $read->filters]);
+    }
+
+    /** @return iterable<string, array{string, array<string, mixed>, OperationType, string, list<string>}> */
+    public static function readOperations(): iterable
+    {
+        $json = static fn (array $schema, string $media = 'application/ld+json'): array => ['responses' => ['200' => ['content' => [$media => ['schema' => $schema]]]]];
+        $ref = static fn (string $name): array => ['$ref' => '#/components/schemas/'.$name];
+        $order = ['parameters' => [['name' => 'order[title]', 'in' => 'query'], ['name' => 'page', 'in' => 'query']]];
+
+        yield 'single resource under a literal segment' => ['/api/me', $json($ref('Resource')), OperationType::Item, 'Get', []];
+        yield 'binary content of an item' => ['/api/files/{id}/content', $json(['type' => 'string', 'format' => 'binary'], 'application/octet-stream'), OperationType::Item, 'Get', []];
+        yield 'collection under an item' => ['/api/pieces/{id}/usages', $json(['allOf' => [$ref('Page'), ['properties' => ['hydra:totalItems' => ['type' => 'integer']]]]]) + $order, OperationType::Collection, 'GetCollection', ['order[title]']];
+        yield 'plain array' => ['/api/tags', $json(['type' => 'array', 'items' => $ref('Resource')], 'application/json'), OperationType::Collection, 'GetCollection', []];
+        yield 'member property' => ['/api/tags', $json(['properties' => ['member' => ['type' => 'array']]]), OperationType::Collection, 'GetCollection', []];
+        yield 'self-referencing schema' => ['/api/loops', $json($ref('Loop')), OperationType::Item, 'Get', []];
+        yield 'declared collection wins over the schema' => ['/api/files/{id}/content', ['x-operation-type' => 'collection'] + $json($ref('Resource')), OperationType::Collection, 'GetCollection', []];
+        yield 'declared item wins over the schema' => ['/api/pieces', ['x-operation-type' => 'item'] + $json($ref('Page')) + $order, OperationType::Item, 'Get', []];
+        yield 'unknown declaration falls back on the schema' => ['/api/pieces', ['x-operation-type' => 'list'] + $json($ref('Page')), OperationType::Collection, 'GetCollection', []];
+        yield 'no schema, path ending with a variable' => ['/api/pieces/{id}', ['responses' => ['200' => []]], OperationType::Item, 'Get', []];
+        yield 'no schema, path ending with a segment' => ['/api/pieces/popular', ['responses' => ['204' => []]], OperationType::Collection, 'GetCollection', []];
+        yield 'no success response' => ['/api/pieces', ['responses' => ['404' => ['content' => ['application/json' => ['schema' => ['type' => 'object']]]]]], OperationType::Collection, 'GetCollection', []];
+    }
+
+    public function testInventoryReadsEveryMethodAPathItemCanDocument(): void
+    {
+        $item = array_fill_keys(['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'], ['responses' => ['200' => []]]);
+        $operations = new OpenApiInventory()->operations(['paths' => ['/api/ping' => $item + ['summary' => 'Not an operation']]]);
+
+        $this->assertSame(['DELETE', 'GET', 'HEAD', 'OPTIONS', 'PATCH', 'POST', 'PUT', 'TRACE'], array_map(static fn (RestOperation $operation): string => $operation->method, $operations));
+        $this->assertSame(AccessKind::Read, $operations[3]->access());
+        $this->assertSame(AccessKind::Read, $operations[7]->access());
+
+        $input = new RestCoverageInput();
+        $input->method = 'trace';
+        $this->assertSame('TRACE', $input->selection()->method);
     }
 
     public function testInventoryRejectsADocumentWithoutPaths(): void
@@ -208,6 +265,28 @@ final class RestCoverageTest extends TestCase
 
         $listing = $this->items($this->document(new RestSelection(focus: RestFocus::Filters)))['GET /api/pieces'];
         $this->assertCount(2, $listing->calls, 'calls without a query string do not exercise filters');
+    }
+
+    #[DataProvider('filterRequests')]
+    public function testFiltersFocusOnlyCountsCallsUsingADocumentedFilter(string $operation, string $target, int $expected): void
+    {
+        $feature = sprintf("Feature: Filters\n  Scenario: Listing\n    When I request \"%s\"\n", $target);
+        $document = new RestCoverageReport()->build(new OpenApiInventory()->operations(self::api()), $this->calls($feature), new RestSelection(focus: RestFocus::Filters));
+
+        $this->assertCount($expected, $this->items($document)[$operation]->calls);
+    }
+
+    /** @return iterable<string, array{string, string, int}> */
+    public static function filterRequests(): iterable
+    {
+        yield 'pagination only' => ['GET /api/pieces', '/api/pieces?page=2', 0];
+        yield 'pagination parameters only' => ['GET /api/pieces', '/api/pieces?page=2&itemsPerPage=5', 0];
+        yield 'unknown parameter' => ['GET /api/pieces', '/api/pieces?unknown=1', 0];
+        yield 'documented filter' => ['GET /api/pieces', '/api/pieces?title=a', 1];
+        yield 'documented filter with brackets' => ['GET /api/pieces', '/api/pieces?tags[]=x', 1];
+        yield 'documented filter next to pagination' => ['GET /api/pieces', '/api/pieces?page=2&owner=1', 1];
+        yield 'filter documented on another operation' => ['GET /api/pieces/popular', '/api/pieces/popular?title=a', 0];
+        yield 'filter of the operation itself' => ['GET /api/pieces/popular', '/api/pieces/popular?limit=3', 1];
     }
 
     /** @param array<string, mixed> $options */

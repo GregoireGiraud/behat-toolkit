@@ -26,7 +26,8 @@ enum RestFocus: string
         };
     }
 
-    public function counts(RestCall $call): bool
+    /** Whether the call exercises what this focus is about on the operation it was matched to. */
+    public function counts(RestCall $call, RestOperation $operation): bool
     {
         $statuses = $call->observedStatuses();
 
@@ -37,7 +38,7 @@ enum RestFocus: string
             self::Unprocessable => \in_array(422, $statuses, true),
             self::Violations => [] !== $call->violationPaths || [] !== $call->codes,
             self::Errors => [] !== array_filter($statuses, static fn (int $status): bool => $status >= 400),
-            self::Filters => [] !== $call->query,
+            self::Filters => [] !== array_intersect($operation->filters, $call->query),
         };
     }
 }

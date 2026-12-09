@@ -12,7 +12,7 @@ final readonly class CoverageItem
 
     /**
      * @param list<CallSite>       $calls
-     * @param array<string, mixed> $details Protocol-specific fields, serialised next to the common ones
+     * @param array<string, mixed> $details Protocol-specific fields, serialised under "details" so that they cannot collide with the common ones
      */
     public function __construct(
         public string $id,
@@ -36,7 +36,7 @@ final readonly class CoverageItem
             'id' => $this->id,
             'access' => $this->access->value,
             'covered' => $this->covered(),
-            ...$this->details,
+            'details' => (object) $this->details,
             'calls' => array_map(static fn (CallSite $call): array => $call->toArray(), $this->calls),
         ];
     }

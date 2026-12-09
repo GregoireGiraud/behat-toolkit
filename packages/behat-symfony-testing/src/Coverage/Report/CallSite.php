@@ -9,7 +9,7 @@ final readonly class CallSite
 {
     /**
      * @param list<string>         $tags
-     * @param array<string, mixed> $details
+     * @param array<string, mixed> $details Protocol-specific facts, serialised under "details"
      */
     public function __construct(
         public string $file,
@@ -30,7 +30,7 @@ final readonly class CallSite
             'example' => $this->example,
             'scenario' => $this->scenario,
             'tags' => $this->tags,
-            ...$this->details,
+            'details' => (object) $this->details,
         ];
     }
 

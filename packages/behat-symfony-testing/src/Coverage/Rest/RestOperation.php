@@ -9,9 +9,10 @@ use Ggiraud\BehatSymfony\Coverage\Report\AccessKind;
 /** An HTTP operation documented by the API, identified by its method and path template. */
 final readonly class RestOperation
 {
-    public const array METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'];
+    /** The methods an OpenAPI path item can document. */
+    public const array METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'TRACE'];
 
-    public const array NAMES = ['GetCollection', 'Get', 'Head', 'Post', 'Put', 'Patch', 'Delete'];
+    public const array NAMES = ['GetCollection', 'Get', 'Head', 'Post', 'Put', 'Patch', 'Delete', 'Options', 'Trace'];
 
     /**
      * @param list<int>    $statuses Documented response status codes
@@ -44,7 +45,7 @@ final readonly class RestOperation
     public function access(): AccessKind
     {
         return match ($this->method) {
-            'GET', 'HEAD', 'OPTIONS' => AccessKind::Read,
+            'GET', 'HEAD', 'OPTIONS', 'TRACE' => AccessKind::Read,
             'DELETE' => AccessKind::Destructive,
             default => AccessKind::Write,
         };

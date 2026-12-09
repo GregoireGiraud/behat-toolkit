@@ -35,7 +35,7 @@ final class RestCoverageReport
         $items = [];
         foreach ($inventory as $operation) {
             if ($selection->keeps($operation)) {
-                $items[] = $this->item($operation, array_values(array_filter($matched[$operation->id()] ?? [], $selection->focus->counts(...))));
+                $items[] = $this->item($operation, array_values(array_filter($matched[$operation->id()] ?? [], static fn (RestCall $call): bool => $selection->focus->counts($call, $operation))));
             }
         }
 
