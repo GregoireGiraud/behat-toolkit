@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: composer
+    directories:
+      - /
+      - /packages/behat-scenario-variables
+      - /packages/behat-mcp-extension
+      - /packages/behat-symfony-testing
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

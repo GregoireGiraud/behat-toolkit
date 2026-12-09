@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Command;
+namespace GGiraud\BehatSymfony\Command;
 
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
 use ApiPlatform\Metadata\Resource\Factory\ResourceNameCollectionFactoryInterface;
 use ApiPlatform\OpenApi\Factory\OpenApiFactoryInterface;
-use Ggiraud\BehatSymfony\Coverage\FeatureScenarios;
-use Ggiraud\BehatSymfony\Coverage\Rest\OpenApiInventory;
-use Ggiraud\BehatSymfony\Coverage\Rest\RestCalls;
-use Ggiraud\BehatSymfony\Coverage\Rest\RestCoverageReport;
+use GGiraud\BehatSymfony\Coverage\FeatureScenarios;
+use GGiraud\BehatSymfony\Coverage\Rest\OpenApiInventory;
+use GGiraud\BehatSymfony\Coverage\Rest\RestCalls;
+use GGiraud\BehatSymfony\Coverage\Rest\RestCoverageReport;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Attribute\MapInput;

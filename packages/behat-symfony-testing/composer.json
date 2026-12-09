@@ -1,52 +1,66 @@
 {
     "name": "ggiraud/behat-symfony-testing",
-    "description": "Adaptateurs HTTP et utilitaires Behat pour Symfony",
+    "description": "Behat HTTP adapters and coverage commands for Symfony applications.",
+    "license": "MIT",
     "type": "library",
-    "license": "proprietary",
     "require": {
+        "php": "^8.5",
+        "ext-dom": "*",
+        "ext-mbstring": "*",
         "behat/behat": "^4.1",
+        "behat/gherkin": "^4.19",
         "friends-of-behat/symfony-extension": "^2.7",
-        "ggiraud/behat-scenario-variables": "0.1.0",
+        "ggiraud/behat-scenario-variables": "^0.1",
         "guzzlehttp/guzzle": "^8.0",
+        "guzzlehttp/promises": "^3.0",
         "guzzlehttp/psr7": "^3.0",
         "imbo/behat-api-extension": "^7.0",
-        "php": "^8.5",
+        "psr/clock": "^1.0",
         "psr/http-client": "^1.0",
         "psr/http-message": "^2.0",
         "symfony/browser-kit": "^8.1",
         "symfony/clock": "^8.1",
+        "symfony/config": "^8.1",
+        "symfony/console": "^8.1",
+        "symfony/dependency-injection": "^8.1",
+        "symfony/filesystem": "^8.1",
+        "symfony/finder": "^8.1",
         "symfony/framework-bundle": "^8.1",
+        "symfony/http-foundation": "^8.1",
+        "symfony/http-kernel": "^8.1",
+        "symfony/security-core": "^8.1",
         "symfony/security-http": "^8.1"
     },
     "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "api-platform/mcp": "~5.0.9",
+        "api-platform/metadata": "~5.0.9",
+        "api-platform/openapi": "~5.0.9",
+        "beberlei/assert": "^3.3.4",
         "dama/doctrine-test-bundle": "^8.8",
         "doctrine/doctrine-bundle": "^3.2",
-        "ext-pdo_sqlite": "*",
-        "ggiraud/behat-mcp-extension": "0.1.0",
+        "ggiraud/behat-mcp-extension": "^0.1",
+        "mcp/sdk": "^0.9",
         "phpunit/phpunit": "^13.4",
-        "symfony/process": "^8.1"
+        "symfony/error-handler": "^8.1",
+        "symfony/process": "^8.1",
+        "symfony/routing": "^8.1",
+        "symfony/serializer": "^8.1",
+        "symfony/yaml": "^8.1"
     },
     "suggest": {
-        "api-platform/openapi": "Fournit le document OpenAPI lu par la commande de couverture REST",
-        "dama/doctrine-test-bundle": "Annule les écritures Doctrine après chaque scénario",
-        "ggiraud/behat-mcp-extension": "Fournit les contextes MCP facultatifs"
+        "api-platform/mcp": "Provides the MCP loader for the optional MCP coverage command.",
+        "api-platform/metadata": "Provides metadata for the optional REST coverage command.",
+        "api-platform/openapi": "Provides the OpenAPI factory for the optional REST coverage command.",
+        "dama/doctrine-test-bundle": "Rolls back Doctrine writes after each scenario.",
+        "ggiraud/behat-mcp-extension": "Provides the optional MCP contexts.",
+        "mcp/sdk": "Provides the registry used by the optional MCP coverage command.",
+        "symfony/routing": "Resolves REST operation routes for coverage.",
+        "symfony/serializer": "Normalizes the OpenAPI document for REST coverage."
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../behat-*",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "ggiraud/behat-scenario-variables": "0.1.0",
-                    "ggiraud/behat-mcp-extension": "0.1.0"
-                }
-            }
-        }
-    ],
     "autoload": {
         "psr-4": {
-            "Ggiraud\\BehatSymfony\\": "src/"
+            "GGiraud\\BehatSymfony\\": "src/"
         }
     },
     "scripts": {

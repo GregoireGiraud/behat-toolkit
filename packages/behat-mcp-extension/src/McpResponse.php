@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatMcp;
+namespace GGiraud\BehatMcp;
 
 use Psr\Http\Message\ResponseInterface;
 

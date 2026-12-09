@@ -7,8 +7,8 @@ use Behat\Gherkin\Keywords\CachedArrayKeywords;
 use Behat\Gherkin\Lexer;
 use Behat\Gherkin\Node\FeatureNode;
 use Behat\Gherkin\Parser;
-use Ggiraud\BehatSymfony\Coverage\FeatureScenario;
-use Ggiraud\BehatSymfony\Coverage\FeatureScenarios;
+use GGiraud\BehatSymfony\Coverage\FeatureScenario;
+use GGiraud\BehatSymfony\Coverage\FeatureScenarios;
 use PHPUnit\Framework\TestCase;
 
 final class FeatureScenariosTest extends TestCase

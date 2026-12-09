@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatMcp;
+namespace GGiraud\BehatMcp;
 
 use GuzzleHttp\Psr7\Request;
 use Mcp\Client\Stateless\HeaderFactory;

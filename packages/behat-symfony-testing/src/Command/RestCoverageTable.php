@@ -2,26 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Command;
+namespace GGiraud\BehatSymfony\Command;
 
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageDocument;
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageItem;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageDocument;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageItem;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+/** @internal */
 final readonly class RestCoverageTable implements CoverageTable
 {
     #[\Override]
     public function noun(): string
     {
-        return 'opérations';
+        return 'operations';
     }
 
     #[\Override]
     public function render(SymfonyStyle $io, CoverageDocument $document): void
     {
         $table = new Table($io);
-        $table->setHeaders(['Opération', 'Appels', 'Avec assertion', 'Assertions', 'Statuts testés', 'Statuts non testés', 'Filtres non utilisés']);
+        $table->setHeaders(['Operation', 'Calls', 'Asserted calls', 'Assertions', 'Tested statuses', 'Untested statuses', 'Unused filters']);
         foreach ($document->items as $item) {
             $filters = $item->details['filters'];
             $table->addRow([
@@ -55,11 +56,11 @@ final readonly class RestCoverageTable implements CoverageTable
     private function renderDetails(SymfonyStyle $io, CoverageItem $item): void
     {
         $lines = [
-            'Filtres non utilisés' => $item->details['filters']['unused'],
-            'Statuts hors documentation' => $item->details['undocumentedStatuses'],
-            'Codes de violation' => $item->details['codes'],
-            'Champs en violation' => $item->details['violationPaths'],
-            'Types de problème' => $item->details['problemTypes'],
+            'Unused filters' => $item->details['filters']['unused'],
+            'Undocumented statuses' => $item->details['undocumentedStatuses'],
+            'Violation codes' => $item->details['codes'],
+            'Violation fields' => $item->details['violationPaths'],
+            'Problem types' => $item->details['problemTypes'],
         ];
         $lines = array_filter($lines);
         if ([] === $lines) {

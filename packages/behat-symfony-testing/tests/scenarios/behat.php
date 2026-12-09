@@ -8,9 +8,9 @@ use Behat\Config\Profile;
 use Behat\Config\Suite;
 use DAMA\DoctrineTestBundle\Behat\ServiceContainer\DoctrineExtension;
 use FriendsOfBehat\SymfonyExtension\ServiceContainer\SymfonyExtension;
-use Ggiraud\BehatMcp\McpContext;
-use Ggiraud\BehatSymfony\AuthenticationContext;
-use Ggiraud\BehatSymfony\RestContext;
+use GGiraud\BehatMcp\McpContext;
+use GGiraud\BehatSymfony\AuthenticationContext;
+use GGiraud\BehatSymfony\RestContext;
 use Imbo\BehatApiExtension\ServiceContainer\BehatApiExtension;
 
 require_once __DIR__.'/ScenarioKernel.php';

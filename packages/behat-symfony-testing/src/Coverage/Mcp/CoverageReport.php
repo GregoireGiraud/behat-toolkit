@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Mcp;
+namespace GGiraud\BehatSymfony\Coverage\Mcp;
 
-use Ggiraud\BehatSymfony\Coverage\Report\AccessKind;
-use Ggiraud\BehatSymfony\Coverage\Report\CallSite;
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageDocument;
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageItem;
-use Ggiraud\BehatSymfony\Coverage\Report\UnmatchedCall;
+use GGiraud\BehatSymfony\Coverage\Report\AccessKind;
+use GGiraud\BehatSymfony\Coverage\Report\CallSite;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageDocument;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageItem;
+use GGiraud\BehatSymfony\Coverage\Report\UnmatchedCall;
 
 /**
  * @phpstan-type ToolCoverage array{calls: list<CoverageCall>, access: AccessKind, assertions: int, assertedCalls: int, outcomes: array{success: int, isError: int, jsonRpcError: int}, codes: list<string>, rpcCodes: list<int>, fields: list<string>, required: array<string, int>, optional: array<string, int>, undeclared: array<string, int>}
+ * @internal
  */
 final class CoverageReport
 {

@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Rest;
+namespace GGiraud\BehatSymfony\Coverage\Rest;
 
-/** Finds the documented operation a request path belongs to; the most specific path template wins. */
+/**
+ * Finds the documented operation a request path belongs to; the most specific path template wins.
+ *
+ * @internal
+ */
 final readonly class OperationMatcher
 {
     /** @var list<array{string, RestOperation}> Regex and operation, most specific first */

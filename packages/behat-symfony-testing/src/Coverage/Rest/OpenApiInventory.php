@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Rest;
+namespace GGiraud\BehatSymfony\Coverage\Rest;
 
 /**
  * Reads the HTTP operations out of a decoded OpenAPI document.
@@ -11,6 +11,7 @@ namespace Ggiraud\BehatSymfony\Coverage\Rest;
  * {@see self::TYPE_EXTENSION} extension of the operation, from the schema of its success response
  * (an array or a "hydra:member"/"member" property is a collection) and, failing both, from the path
  * (one ending with a variable targets an item). Other methods only follow the shape of the path.
+ * @internal
  */
 final readonly class OpenApiInventory
 {
@@ -207,7 +208,7 @@ final readonly class OpenApiInventory
         }
         sort($filters, \SORT_STRING);
 
-        return array_values($filters);
+        return $filters;
     }
 
     /**

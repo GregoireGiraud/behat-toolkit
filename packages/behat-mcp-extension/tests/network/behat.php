@@ -6,9 +6,9 @@ use Behat\Config\Config;
 use Behat\Config\Extension;
 use Behat\Config\Profile;
 use Behat\Config\Suite;
-use Ggiraud\BehatMcp\McpClient;
-use Ggiraud\BehatMcp\McpContext;
-use Ggiraud\BehatMcp\McpDiscoveryContext;
+use GGiraud\BehatMcp\McpClient;
+use GGiraud\BehatMcp\McpContext;
+use GGiraud\BehatMcp\McpDiscoveryContext;
 use GuzzleHttp\Client;
 use Imbo\BehatApiExtension\ServiceContainer\BehatApiExtension;
 

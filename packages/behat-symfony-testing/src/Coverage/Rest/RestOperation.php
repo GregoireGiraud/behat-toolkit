@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Rest;
+namespace GGiraud\BehatSymfony\Coverage\Rest;
 
-use Ggiraud\BehatSymfony\Coverage\Report\AccessKind;
+use GGiraud\BehatSymfony\Coverage\Report\AccessKind;
 
-/** An HTTP operation documented by the API, identified by its method and path template. */
+/**
+ * An HTTP operation documented by the API, identified by its method and path template.
+ *
+ * @internal
+ */
 final readonly class RestOperation
 {
     /** The methods an OpenAPI path item can document. */

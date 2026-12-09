@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Command;
+namespace GGiraud\BehatSymfony\Command;
 
-use Ggiraud\BehatSymfony\Coverage\FeatureScenarios;
-use Ggiraud\BehatSymfony\Coverage\Mcp\CoverageReport;
-use Ggiraud\BehatSymfony\Coverage\Mcp\FeatureCalls;
+use GGiraud\BehatSymfony\Coverage\FeatureScenarios;
+use GGiraud\BehatSymfony\Coverage\Mcp\CoverageReport;
+use GGiraud\BehatSymfony\Coverage\Mcp\FeatureCalls;
 use Mcp\Capability\Registry;
 use Mcp\Capability\Registry\Loader\LoaderInterface;
 use Symfony\Component\Clock\ClockInterface;

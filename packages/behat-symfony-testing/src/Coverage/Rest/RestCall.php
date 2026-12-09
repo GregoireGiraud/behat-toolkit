@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Rest;
+namespace GGiraud\BehatSymfony\Coverage\Rest;
 
-use Ggiraud\BehatSymfony\Coverage\Report\CallSite;
+use GGiraud\BehatSymfony\Coverage\Report\CallSite;
 
-/** A request issued by a scenario, with what its assertions say about the response. */
+/**
+ * A request issued by a scenario, with what its assertions say about the response.
+ *
+ * @internal
+ */
 final readonly class RestCall
 {
     /**

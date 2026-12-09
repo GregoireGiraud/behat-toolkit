@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony;
+namespace GGiraud\BehatSymfony;
 
-use Ggiraud\BehatMcp\McpClient;
-use Ggiraud\BehatMcp\McpContext;
-use Ggiraud\BehatMcp\McpDiscoveryContext;
-use Ggiraud\BehatScenario\ScenarioVariables;
+use GGiraud\BehatMcp\McpClient;
+use GGiraud\BehatMcp\McpContext;
+use GGiraud\BehatMcp\McpDiscoveryContext;
+use GGiraud\BehatScenario\ScenarioVariables;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;

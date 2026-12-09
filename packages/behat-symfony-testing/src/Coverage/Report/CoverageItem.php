@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Report;
+namespace GGiraud\BehatSymfony\Coverage\Report;
 
-/** An element of the inventory (an MCP tool, an HTTP operation) and the calls that exercise it. */
+/**
+ * An element of the inventory (an MCP tool, an HTTP operation) and the calls that exercise it.
+ *
+ * @internal
+ */
 final readonly class CoverageItem
 {
     /** @var list<CallSite> */

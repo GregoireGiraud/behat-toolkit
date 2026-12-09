@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatMcp;
+namespace GGiraud\BehatMcp;
 
 use Imbo\BehatApiExtension\ArrayContainsComparator;
 
+/** @internal */
 final class JsonAssertions
 {
     public static function objectKeys(mixed $object, mixed $keys): void

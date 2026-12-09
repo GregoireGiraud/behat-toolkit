@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage;
+namespace GGiraud\BehatSymfony\Coverage;
 
 use Behat\Gherkin\GherkinCompatibilityMode;
 use Behat\Gherkin\Keywords\CachedArrayKeywords;
@@ -18,6 +18,7 @@ use Behat\Gherkin\Parser;
 use Symfony\Component\Filesystem\Path;
 use Symfony\Component\Finder\Finder;
 
+/** @internal */
 final readonly class FeatureScenarios
 {
     /** @var list<string> */
@@ -77,7 +78,7 @@ final readonly class FeatureScenarios
                     continue;
                 }
 
-                yield new FeatureScenario($file, $this->nameOf($scenario), $exampleLine, [...$background, ...array_values($scenario->getSteps())], $scenarioTags);
+                yield new FeatureScenario($file, $this->nameOf($scenario), $exampleLine, [...$background, ...$scenario->getSteps()], $scenarioTags);
             }
         }
     }

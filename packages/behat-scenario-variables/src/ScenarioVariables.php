@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatScenario;
+namespace GGiraud\BehatScenario;
 
 final class ScenarioVariables
 {

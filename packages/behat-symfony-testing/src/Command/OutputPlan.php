@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Command;
+namespace GGiraud\BehatSymfony\Command;
 
-use Ggiraud\BehatSymfony\Coverage\Report\OutputFormat;
+use GGiraud\BehatSymfony\Coverage\Report\OutputFormat;
 
-/** Which reports to produce and where they go; a format without a path writes to the standard output. */
+/**
+ * Which reports to produce and where they go; a format without a path writes to the standard output.
+ *
+ * @internal
+ */
 final readonly class OutputPlan
 {
     /**

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Ggiraud\BehatSymfony\Coverage\Report\AccessKind;
-use Ggiraud\BehatSymfony\Coverage\Report\CallSite;
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageDocument;
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageItem;
-use Ggiraud\BehatSymfony\Coverage\Report\JsonReporter;
-use Ggiraud\BehatSymfony\Coverage\Report\JunitReporter;
-use Ggiraud\BehatSymfony\Coverage\Report\UnmatchedCall;
+use GGiraud\BehatSymfony\Coverage\Report\AccessKind;
+use GGiraud\BehatSymfony\Coverage\Report\CallSite;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageDocument;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageItem;
+use GGiraud\BehatSymfony\Coverage\Report\JsonReporter;
+use GGiraud\BehatSymfony\Coverage\Report\JunitReporter;
+use GGiraud\BehatSymfony\Coverage\Report\UnmatchedCall;
 use PHPUnit\Framework\TestCase;
 
 final class CoverageReportTest extends TestCase

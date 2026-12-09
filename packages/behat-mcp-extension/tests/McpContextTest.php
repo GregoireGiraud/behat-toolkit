@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Ggiraud\BehatMcp\McpClient;
-use Ggiraud\BehatMcp\McpContext;
+use GGiraud\BehatMcp\McpClient;
+use GGiraud\BehatMcp\McpContext;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;

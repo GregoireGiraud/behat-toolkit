@@ -1,0 +1,28 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packages:
+    uses: ./.github/workflows/packages.yml
+  checks:
+    name: Toolkit checks
+    needs: packages
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PACKAGE_RESULT: ${{ needs.packages.result }}
+        run: test "$PACKAGE_RESULT" = success
+  publish:
+    needs: checks
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    uses: ./.github/workflows/publish.yml
+    permissions:
+      contents: write
+    secrets: inherit

@@ -2,13 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Command;
+namespace GGiraud\BehatSymfony\Command;
 
-use Ggiraud\BehatSymfony\Coverage\Report\AccessKind;
-use Ggiraud\BehatSymfony\Coverage\Report\OutputFormat;
+use GGiraud\BehatSymfony\Coverage\Report\AccessKind;
+use GGiraud\BehatSymfony\Coverage\Report\OutputFormat;
 use Symfony\Component\Console\Attribute\Option;
 
-/** Options shared by every coverage command, whatever the protocol. */
+/**
+ * Options shared by every coverage command, whatever the protocol.
+ *
+ * @internal
+ */
 class CoverageInput
 {
     #[Option('Directory of the Behat features to analyse, relative to the project')]

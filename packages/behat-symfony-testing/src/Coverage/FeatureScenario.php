@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage;
+namespace GGiraud\BehatSymfony\Coverage;
 
 use Behat\Gherkin\Node\StepNode;
 
+/** @internal */
 final readonly class FeatureScenario
 {
     /**

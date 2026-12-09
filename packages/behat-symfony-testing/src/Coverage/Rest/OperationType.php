@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Rest;
+namespace GGiraud\BehatSymfony\Coverage\Rest;
 
-/** Whether an operation targets a collection URI or a single resource. */
+/**
+ * Whether an operation targets a collection URI or a single resource.
+ *
+ * @internal
+ */
 enum OperationType: string
 {
     case Collection = 'collection';

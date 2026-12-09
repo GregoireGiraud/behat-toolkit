@@ -1,0 +1,5 @@
+/vendor/
+/packages/*/vendor/
+/packages/*/composer.lock
+/packages/*/composer.ci.*
+/packages/*/.phpunit.result.cache

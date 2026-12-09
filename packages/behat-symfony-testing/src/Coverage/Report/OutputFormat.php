@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Report;
+namespace GGiraud\BehatSymfony\Coverage\Report;
 
+/** @internal */
 enum OutputFormat: string
 {
     case Table = 'table';

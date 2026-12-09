@@ -1,0 +1,22 @@
+{
+    "name": "ggiraud/behat-toolkit",
+    "description": "Development tools for the Behat Toolkit monorepo.",
+    "license": "MIT",
+    "type": "project",
+    "require": {
+        "php": "^8.5"
+    },
+    "require-dev": {
+        "ergebnis/composer-normalize": "^2.48",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.1",
+        "rector/rector": "^2.4",
+        "shipmonk/composer-dependency-analyser": "^1"
+    },
+    "config": {
+        "allow-plugins": {
+            "ergebnis/composer-normalize": true
+        },
+        "sort-packages": true
+    }
+}

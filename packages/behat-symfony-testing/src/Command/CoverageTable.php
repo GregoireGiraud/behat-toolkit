@@ -2,12 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Command;
+namespace GGiraud\BehatSymfony\Command;
 
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageDocument;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageDocument;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-/** The protocol-specific part of the console report. */
+/**
+ * The protocol-specific part of the console report.
+ *
+ * @internal
+ */
 interface CoverageTable
 {
     /** Plural noun for the inventory items, used in the summary line. */

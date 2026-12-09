@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Rest;
+namespace GGiraud\BehatSymfony\Coverage\Rest;
 
 use Behat\Gherkin\Node\PyStringNode;
 use Behat\Gherkin\Node\StepNode;
 use Behat\Gherkin\Node\TableNode;
-use Ggiraud\BehatSymfony\Coverage\FeatureScenario;
+use GGiraud\BehatSymfony\Coverage\FeatureScenario;
 
 /**
  * Turns the request and response steps of scenarios into calls.
  *
  * @phpstan-type Draft array{method: string, path: string, query: list<string>, statuses: list<int>, guesses: list<int>, assertions: int, violationPaths: list<string>, codes: list<string>, problemTypes: list<string>, file: string, scenario: string, line: int, example: ?int, tags: list<string>}
+ * @internal
  */
 final readonly class RestCalls
 {
@@ -70,7 +71,7 @@ final readonly class RestCalls
     {
         $text = $step->getText();
         if (1 === preg_match('/^the query parameter (?:"([^"]+)"|\'([^\']+)\'|(\S+)) is\b/', $text, $match)) {
-            return [OpenApiInventory::filterName(($match[1] ?? '').($match[2] ?? '').($match[3] ?? ''))];
+            return [OpenApiInventory::filterName($match[1].($match[2] ?? '').($match[3] ?? ''))];
         }
 
         $table = $step->getArguments()[0] ?? null;

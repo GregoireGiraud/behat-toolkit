@@ -1,7 +1,19 @@
-# Variables de scénario
+# Behat scenario variables
 
-`ScenarioVariables` dépend uniquement de PHP. Injectez la même instance dans le chargeur Alice et dans les contextes REST et MCP pour réutiliser une référence de fixture ou une réponse pendant le scénario.
+```sh
+composer require --dev ggiraud/behat-scenario-variables
+```
 
-`expand()` remplace une chaîne exactement égale à `%nom%` en conservant le type JSON de la valeur. `expandPath()` encode les valeurs de chemin et conserve les séquences déjà encodées comme `%20`. Lorsqu'une séquence encodée chevauche un `%nom%` déjà défini, la variable est prioritaire. Un nom commence par une lettre ou un souligné.
+This package requires PHP 8.5. Inject one `GGiraud\BehatScenario\ScenarioVariables` into the contexts that share data and give each scenario a fresh instance. `expand()` preserves the value's JSON type when a string is exactly a placeholder such as `%id%`. `expandPath()` encodes substitutions in URL paths and preserves existing escapes such as `%20`. A variable name starts with a letter or an underscore.
 
-Créez une instance par scénario. Avec FriendsOfBehat, les services du kernel sont recréés entre les scénarios.
+In the MCP context, for example:
+
+```gherkin
+Then I store the MCP "structured content" at "/id" as "created-id"
+When I call the MCP tool "read" with:
+  """json
+  {"id": "%created-id%"}
+  """
+```
+
+Contribute at [Behat Toolkit](https://github.com/GregoireGiraud/behat-toolkit).

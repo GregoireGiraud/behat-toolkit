@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Ggiraud\BehatMcp\JsonAssertions;
+use GGiraud\BehatMcp\JsonAssertions;
 use Imbo\BehatApiExtension\ArrayContainsComparator;
 use Imbo\BehatApiExtension\ArrayContainsComparator\Matcher\ArrayLength;
 use Imbo\BehatApiExtension\ArrayContainsComparator\Matcher\RegExp;

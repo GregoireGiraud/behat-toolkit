@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Report;
+namespace GGiraud\BehatSymfony\Coverage\Report;
 
-/** A call found in a scenario, with the protocol-specific facts the adapter extracted from its assertions. */
+/**
+ * A call found in a scenario, with the protocol-specific facts the adapter extracted from its assertions.
+ *
+ * @internal
+ */
 final readonly class CallSite
 {
     /**

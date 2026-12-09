@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Rest;
+namespace GGiraud\BehatSymfony\Coverage\Rest;
 
-/** One aspect of the API to verify: which operations are concerned and which calls count towards them. */
+/**
+ * One aspect of the API to verify: which operations are concerned and which calls count towards them.
+ *
+ * @internal
+ */
 enum RestFocus: string
 {
     case All = 'all';

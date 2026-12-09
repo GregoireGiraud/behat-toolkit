@@ -2,16 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Command;
+namespace GGiraud\BehatSymfony\Command;
 
 use ApiPlatform\Metadata\CollectionOperationInterface;
 use ApiPlatform\Metadata\Resource\Factory\ResourceMetadataCollectionFactoryInterface;
 use ApiPlatform\Metadata\Resource\Factory\ResourceNameCollectionFactoryInterface;
-use Ggiraud\BehatSymfony\Coverage\Rest\OpenApiInventory;
-use Ggiraud\BehatSymfony\Coverage\Rest\OperationType;
+use GGiraud\BehatSymfony\Coverage\Rest\OpenApiInventory;
+use GGiraud\BehatSymfony\Coverage\Rest\OperationType;
 use Symfony\Component\Routing\RouterInterface;
 
-/** Records in an OpenAPI document which reads API Platform declares as collection operations, rather than guessing it from the document. */
+/**
+ * Records in an OpenAPI document which reads API Platform declares as collection operations, rather than guessing it from the document.
+ *
+ * @internal
+ */
 final readonly class ApiPlatformOperationTypes
 {
     public function __construct(

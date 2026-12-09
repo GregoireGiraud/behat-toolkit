@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Mcp;
+namespace GGiraud\BehatSymfony\Coverage\Mcp;
 
-use Ggiraud\BehatSymfony\Coverage\Report\CallSite;
+use GGiraud\BehatSymfony\Coverage\Report\CallSite;
 
+/** @internal */
 final readonly class CoverageCall
 {
     /**

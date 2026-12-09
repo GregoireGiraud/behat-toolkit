@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Rest;
+namespace GGiraud\BehatSymfony\Coverage\Rest;
 
-/** Which operations a REST report is about, on top of the access filter shared with other protocols. */
+/**
+ * Which operations a REST report is about, on top of the access filter shared with other protocols.
+ *
+ * @internal
+ */
 final readonly class RestSelection
 {
     /** @param list<string> $exclude Patterns ("*" wildcard) matched against the path template or "METHOD path" of operations to leave out */

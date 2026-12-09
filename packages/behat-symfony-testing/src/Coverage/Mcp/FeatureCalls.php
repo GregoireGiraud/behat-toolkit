@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Mcp;
+namespace GGiraud\BehatSymfony\Coverage\Mcp;
 
 use Behat\Behat\Definition\Pattern\Policy\TurnipPatternPolicy;
 use Behat\Gherkin\Node\PyStringNode;
 use Behat\Gherkin\Node\StepNode;
-use Ggiraud\BehatSymfony\Coverage\FeatureScenario;
+use GGiraud\BehatSymfony\Coverage\FeatureScenario;
 use Mcp\Schema\JsonRpc\Error;
 
 /**
  * @phpstan-type CallDraft array{method: string, tool: ?string, arguments: list<string>, file: string, scenario: string, line: int, example: ?int, tags: list<string>, assertions: int, outcomes: list<'success'|'isError'|'jsonRpcError'>, codes: list<string>, rpcCodes: list<int>, fields: list<string>}
+ * @internal
  */
 final readonly class FeatureCalls
 {

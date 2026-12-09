@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatMcp;
+namespace GGiraud\BehatMcp;
 
 use Behat\Gherkin\Node\PyStringNode;
 use Behat\Hook\AfterScenario;
 use Behat\Step\Then;
 use Behat\Step\When;
-use Ggiraud\BehatScenario\ScenarioVariables;
+use GGiraud\BehatScenario\ScenarioVariables;
 use Imbo\BehatApiExtension\ArrayContainsComparator;
 use Imbo\BehatApiExtension\Context\ArrayContainsComparatorAwareContext;
 use Mcp\Schema\JsonRpc\Error;

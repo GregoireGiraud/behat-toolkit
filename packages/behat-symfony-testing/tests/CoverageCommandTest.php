@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Ggiraud\BehatSymfony\Command\CoverageEmitter;
-use Ggiraud\BehatSymfony\Command\CoverageInput;
-use Ggiraud\BehatSymfony\Command\CoverageTable;
-use Ggiraud\BehatSymfony\Coverage\Report\AccessKind;
-use Ggiraud\BehatSymfony\Coverage\Report\CallSite;
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageDocument;
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageItem;
-use Ggiraud\BehatSymfony\Coverage\Report\OutputFormat;
+use GGiraud\BehatSymfony\Command\CoverageEmitter;
+use GGiraud\BehatSymfony\Command\CoverageInput;
+use GGiraud\BehatSymfony\Command\CoverageTable;
+use GGiraud\BehatSymfony\Coverage\Report\AccessKind;
+use GGiraud\BehatSymfony\Coverage\Report\CallSite;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageDocument;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageItem;
+use GGiraud\BehatSymfony\Coverage\Report\OutputFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -74,8 +74,8 @@ final class CoverageCommandTest extends TestCase
     {
         [, $output] = $this->emit([], $this->document());
 
-        $this->assertStringContainsString('Couverture : 1/2 things', $output);
-        $this->assertStringContainsString('Things sans scénario  beta', $output);
+        $this->assertStringContainsString('Coverage: 1/2 things', $output);
+        $this->assertStringContainsString('Things without scenarios  beta', $output);
     }
 
     public function testStandardOutputReceivesAReproducibleRawJsonReport(): void

@@ -7,10 +7,10 @@ use Behat\Gherkin\Keywords\CachedArrayKeywords;
 use Behat\Gherkin\Lexer;
 use Behat\Gherkin\Node\FeatureNode;
 use Behat\Gherkin\Parser;
-use Ggiraud\BehatSymfony\Coverage\FeatureScenarios;
-use Ggiraud\BehatSymfony\Coverage\Mcp\CoverageReport;
-use Ggiraud\BehatSymfony\Coverage\Mcp\FeatureCalls;
-use Ggiraud\BehatSymfony\Coverage\Report\AccessKind;
+use GGiraud\BehatSymfony\Coverage\FeatureScenarios;
+use GGiraud\BehatSymfony\Coverage\Mcp\CoverageReport;
+use GGiraud\BehatSymfony\Coverage\Mcp\FeatureCalls;
+use GGiraud\BehatSymfony\Coverage\Report\AccessKind;
 use PHPUnit\Framework\TestCase;
 
 final class McpCoverageTest extends TestCase

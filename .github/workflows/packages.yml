@@ -1,0 +1,27 @@
+name: Package tests
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [behat-scenario-variables, behat-mcp-extension, behat-symfony-testing]
+        resolution: [lowest, highest]
+        php: ['8.5']
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite
+          tools: composer:v2
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - env:
+          PACKAGE: ${{ matrix.package }}
+          RESOLUTION: ${{ matrix.resolution }}
+        run: bash tools/check-package.sh "$PACKAGE" "$RESOLUTION"

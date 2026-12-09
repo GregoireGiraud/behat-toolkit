@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony;
+namespace GGiraud\BehatSymfony;
 
 use Behat\Behat\Tester\Exception\PendingException;
 use GuzzleHttp\Psr7\Response;

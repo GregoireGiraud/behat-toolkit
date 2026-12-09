@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Command;
+namespace GGiraud\BehatSymfony\Command;
 
-use Ggiraud\BehatSymfony\Coverage\Rest\OperationType;
-use Ggiraud\BehatSymfony\Coverage\Rest\RestFocus;
-use Ggiraud\BehatSymfony\Coverage\Rest\RestOperation;
-use Ggiraud\BehatSymfony\Coverage\Rest\RestSelection;
+use GGiraud\BehatSymfony\Coverage\Rest\OperationType;
+use GGiraud\BehatSymfony\Coverage\Rest\RestFocus;
+use GGiraud\BehatSymfony\Coverage\Rest\RestOperation;
+use GGiraud\BehatSymfony\Coverage\Rest\RestSelection;
 use Symfony\Component\Console\Attribute\Option;
 
+/** @internal */
 final class RestCoverageInput extends CoverageInput
 {
     #[Option('Only report operations with this HTTP method')]

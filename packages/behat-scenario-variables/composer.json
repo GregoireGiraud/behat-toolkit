@@ -1,14 +1,14 @@
 {
     "name": "ggiraud/behat-scenario-variables",
-    "description": "Valeurs et substitutions pour les scénarios de test",
+    "description": "Typed scenario variables and substitutions for Behat contexts.",
+    "license": "MIT",
     "type": "library",
-    "license": "proprietary",
     "require": {
         "php": "^8.5"
     },
     "autoload": {
         "psr-4": {
-            "Ggiraud\\BehatScenario\\": "src/"
+            "GGiraud\\BehatScenario\\": "src/"
         }
     }
 }

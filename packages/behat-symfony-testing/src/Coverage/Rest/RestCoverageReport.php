@@ -2,13 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Rest;
+namespace GGiraud\BehatSymfony\Coverage\Rest;
 
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageDocument;
-use Ggiraud\BehatSymfony\Coverage\Report\CoverageItem;
-use Ggiraud\BehatSymfony\Coverage\Report\UnmatchedCall;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageDocument;
+use GGiraud\BehatSymfony\Coverage\Report\CoverageItem;
+use GGiraud\BehatSymfony\Coverage\Report\UnmatchedCall;
 
-/** Matches calls to the documented operations and aggregates what the scenarios verify about each. */
+/**
+ * Matches calls to the documented operations and aggregates what the scenarios verify about each.
+ *
+ * @internal
+ */
 final class RestCoverageReport
 {
     public const string KIND = 'rest';

@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Report;
+namespace GGiraud\BehatSymfony\Coverage\Report;
 
-/** Protocol-neutral outcome of a coverage run: what the inventory declares, what the scenarios exercise, and what matches nothing. */
+/**
+ * Protocol-neutral outcome of a coverage run: what the inventory declares, what the scenarios exercise, and what matches nothing.
+ *
+ * @internal
+ */
 final readonly class CoverageDocument
 {
     /** @var list<CoverageItem> */

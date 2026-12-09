@@ -1,0 +1,52 @@
+name: Publish package mirrors
+on:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: behat-scenario-variables
+            secret: SPLIT_SCENARIO_KEY
+          - package: behat-mcp-extension
+            secret: SPLIT_MCP_KEY
+          - package: behat-symfony-testing
+            secret: SPLIT_SYMFONY_KEY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: git merge-base --is-ancestor HEAD origin/main
+      - env:
+          PACKAGE: ${{ matrix.package }}
+          OWNER: ${{ github.repository_owner }}
+          SPLIT_KEY: ${{ secrets[matrix.secret] }}
+        run: |
+          key=$(mktemp)
+          known_hosts=$(mktemp)
+          trap 'rm -f "$key" "$known_hosts"' EXIT
+          curl --fail --silent --show-error https://api.github.com/meta | jq -er '.ssh_keys[] | "github.com " + .' > "$known_hosts"
+          printf '%s\n' "$SPLIT_KEY" > "$key"
+          export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known_hosts -i $key"
+          bash tools/split-package.sh "$PACKAGE" "$GITHUB_REF" "git@github.com:$OWNER/$PACKAGE.git"
+  release:
+    needs: split
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" ||
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

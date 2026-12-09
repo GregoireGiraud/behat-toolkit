@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Ggiraud\BehatSymfony\Coverage\Report;
+namespace GGiraud\BehatSymfony\Coverage\Report;
 
+/** @internal */
 final readonly class JunitReporter
 {
     /** One test case per inventory item, failing when no scenario exercises it, and one skipped case per unmatched call, which is worth a look but does not fail the run. */
