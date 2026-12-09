@@ -7,9 +7,12 @@ namespace Ggiraud\BehatSymfony\Coverage;
 use Behat\Gherkin\GherkinCompatibilityMode;
 use Behat\Gherkin\Keywords\CachedArrayKeywords;
 use Behat\Gherkin\Lexer;
+use Behat\Gherkin\Node\ExampleNode;
 use Behat\Gherkin\Node\FeatureNode;
 use Behat\Gherkin\Node\OutlineNode;
 use Behat\Gherkin\Node\RuleNode;
+use Behat\Gherkin\Node\ScenarioInterface;
+use Behat\Gherkin\Node\ScenarioNode;
 use Behat\Gherkin\Node\StepNode;
 use Behat\Gherkin\Parser;
 use Symfony\Component\Filesystem\Path;
@@ -17,6 +20,15 @@ use Symfony\Component\Finder\Finder;
 
 final readonly class FeatureScenarios
 {
+    /** @var list<string> */
+    private array $onlyTags;
+
+    /** @param list<string> $onlyTags Keep only scenarios carrying at least one of these tags, with or without the leading "@". */
+    public function __construct(array $onlyTags = [])
+    {
+        $this->onlyTags = array_map(static fn (string $tag): string => ltrim($tag, '@'), $onlyTags);
+    }
+
     /** @return \Generator<int, FeatureScenario> */
     public function read(string $directory, string $root): \Generator
     {
@@ -61,9 +73,24 @@ final readonly class FeatureScenarios
                 $exampleLine = $child instanceof OutlineNode ? $scenario->getLine() : null;
                 $scenarioTags = array_values(array_unique([...$tags, ...$scenario->getTags()]));
                 sort($scenarioTags, \SORT_STRING);
+                if (!$this->selects($scenarioTags)) {
+                    continue;
+                }
 
-                yield new FeatureScenario($file, $exampleLine, [...$background, ...array_values($scenario->getSteps())], $scenarioTags);
+                yield new FeatureScenario($file, $this->nameOf($scenario), $exampleLine, [...$background, ...array_values($scenario->getSteps())], $scenarioTags);
             }
         }
+    }
+
+    /** An outline example is named after its outline and row number, e.g. "Create a piece #2". */
+    private function nameOf(ScenarioInterface $scenario): string
+    {
+        return (string) ($scenario instanceof ExampleNode || $scenario instanceof ScenarioNode ? $scenario->getName() : $scenario->getTitle());
+    }
+
+    /** @param list<string> $scenarioTags */
+    private function selects(array $scenarioTags): bool
+    {
+        return [] === $this->onlyTags || [] !== array_intersect($this->onlyTags, array_map(static fn (string $tag): string => ltrim($tag, '@'), $scenarioTags));
     }
 }

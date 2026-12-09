@@ -11,7 +11,7 @@ use Ggiraud\BehatSymfony\Coverage\FeatureScenario;
 use Mcp\Schema\JsonRpc\Error;
 
 /**
- * @phpstan-type CallDraft array{method: string, tool: ?string, arguments: list<string>, file: string, line: int, example: ?int, tags: list<string>, assertions: int, outcomes: list<'success'|'isError'|'jsonRpcError'>, codes: list<string>, rpcCodes: list<int>, fields: list<string>}
+ * @phpstan-type CallDraft array{method: string, tool: ?string, arguments: list<string>, file: string, scenario: string, line: int, example: ?int, tags: list<string>, assertions: int, outcomes: list<'success'|'isError'|'jsonRpcError'>, codes: list<string>, rpcCodes: list<int>, fields: list<string>}
  */
 final readonly class FeatureCalls
 {
@@ -41,7 +41,7 @@ final readonly class FeatureCalls
                     [$method, $tool, $arguments] = $stepCall;
                     $call = [
                         'method' => $method, 'tool' => $tool, 'arguments' => $arguments,
-                        'file' => $scenario->file, 'line' => $step->getLine(), 'example' => $scenario->exampleLine,
+                        'file' => $scenario->file, 'scenario' => $scenario->name, 'line' => $step->getLine(), 'example' => $scenario->exampleLine,
                         'tags' => $scenario->tags, 'assertions' => 0, 'outcomes' => [],
                         'codes' => [], 'rpcCodes' => [], 'fields' => [],
                     ];

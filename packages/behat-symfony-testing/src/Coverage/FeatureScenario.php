@@ -14,6 +14,7 @@ final readonly class FeatureScenario
      */
     public function __construct(
         public string $file,
+        public string $name,
         public ?int $exampleLine,
         public array $steps,
         public array $tags,

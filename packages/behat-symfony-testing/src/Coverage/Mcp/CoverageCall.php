@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Ggiraud\BehatSymfony\Coverage\Mcp;
 
+use Ggiraud\BehatSymfony\Coverage\Report\CallSite;
+
 final readonly class CoverageCall
 {
     /**
@@ -19,6 +21,7 @@ final readonly class CoverageCall
         public ?string $tool,
         public array $arguments,
         public string $file,
+        public string $scenario,
         public int $line,
         public ?int $example,
         public array $tags,
@@ -28,5 +31,19 @@ final readonly class CoverageCall
         public array $rpcCodes,
         public array $fields,
     ) {
+    }
+
+    public function toSite(): CallSite
+    {
+        return new CallSite($this->file, $this->line, $this->example, $this->scenario, $this->tags, [
+            'method' => $this->method,
+            'tool' => $this->tool,
+            'arguments' => $this->arguments,
+            'assertions' => $this->assertions,
+            'outcomes' => $this->outcomes,
+            'codes' => $this->codes,
+            'rpcCodes' => $this->rpcCodes,
+            'fields' => $this->fields,
+        ]);
     }
 }
