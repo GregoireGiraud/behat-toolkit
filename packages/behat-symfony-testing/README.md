@@ -41,8 +41,13 @@ Le kernel Symfony fournit une même instance de `KernelHttpClient` et de `Scenar
 
 Lancez `composer install` puis `composer test` dans ce répertoire. Le test autonome utilise SQLite et couvre le partage de l'acteur et des écritures entre REST et MCP, le rollback DAMA et le renouvellement des variables.
 
-## Couverture MCP
+## Couverture MCP et REST
 
-Pour la convention API Platform, enregistrer `Ggiraud\BehatSymfony\Command\ApiPlatformMcpCoverageCommand` comme service autowiré et autoconfiguré en environnement de test. La commande `bin/console --env=test ops:mcp:coverage` lit les métadonnées via le chargeur MCP d'API Platform et analyse les features dans `tests/Behat/Mcp`. L'option `--inventory` accepte un catalogue JSON issu de `--export-inventory`.
+Pour la convention API Platform, enregistrer `Ggiraud\BehatSymfony\Command\ApiPlatformMcpCoverageCommand` et `Ggiraud\BehatSymfony\Command\ApiPlatformRestCoverageCommand` comme services autowirés et autoconfigurés en environnement de test.
 
-`FeatureScenarios` lit les features et déroule les scénarios, leurs exemples, leurs tags et leurs étapes communes. L’analyse MCP consomme ces scénarios pour reconnaître les appels et leur rattacher les assertions.
+- `bin/console --env=test ops:mcp:coverage` lit les métadonnées via le chargeur MCP d'API Platform et analyse les features dans `tests/Behat/Mcp`.
+- `bin/console --env=test ops:api:coverage` lit le document OpenAPI d'API Platform et analyse les features dans `tests/Behat/Http`.
+
+Les deux commandes partagent leurs options (`--features`, `--format`, `--json`, `--junit`, `--tag`, `--access`, `--inventory`, `--export-inventory`, `--no-fail`, `--no-timestamp`), leur enveloppe de rapport et leur verdict : un élément de l'inventaire sans appel fait échouer la commande. `--inventory` accepte un fichier issu de `--export-inventory`. Les options propres à REST et les règles d'appariement sont décrites dans [le guide des tests du projet](../../docs/testing.md#couverture-mcp-et-rest).
+
+`FeatureScenarios` lit les features et déroule les scénarios, leurs exemples, leurs tags et leurs étapes communes. Les analyses MCP et REST consomment ces scénarios pour reconnaître les appels et leur rattacher les assertions. `Coverage\Report` contient le modèle et les rapporteurs communs.

@@ -6,7 +6,7 @@ namespace Ggiraud\BehatSymfony\Coverage\Report;
 
 final readonly class JunitReporter
 {
-    /** One test case per inventory item, failing when no scenario exercises it, and one failing case per unmatched call. */
+    /** One test case per inventory item, failing when no scenario exercises it, and one skipped case per unmatched call, which is worth a look but does not fail the run. */
     public function render(CoverageDocument $document): string
     {
         $xml = new \DOMDocument('1.0', 'UTF-8');
@@ -22,12 +22,15 @@ final readonly class JunitReporter
         }
         foreach ($document->unmatched as $call) {
             $case = $this->testCase($xml, $suite, $document->kind.'.unmatched', $call->site->file.':'.$call->site->line);
-            $this->failure($xml, $case, 'unmatched', sprintf('The call %s matches nothing in the inventory.', $call->label ?? '(unnamed)'));
+            $skipped = $xml->createElement('skipped');
+            $skipped->setAttribute('message', sprintf('The call %s matches nothing in the inventory.', $call->label ?? '(unnamed)'));
+            $case->appendChild($skipped);
         }
 
         $suite->setAttribute('name', $document->kind);
         $suite->setAttribute('tests', (string) $suite->childNodes->length);
         $suite->setAttribute('failures', (string) $xml->getElementsByTagName('failure')->length);
+        $suite->setAttribute('skipped', (string) $xml->getElementsByTagName('skipped')->length);
 
         return (string) $xml->saveXML();
     }

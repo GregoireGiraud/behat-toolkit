@@ -38,8 +38,8 @@ final class CoverageReportTest extends TestCase
 
     public function testJsonReportIsReproducibleWithoutTimestamp(): void
     {
-        $first = new JsonReporter()->render($this->document(), null);
-        $second = new JsonReporter()->render($this->document(), null);
+        $first = new JsonReporter()->render($this->document());
+        $second = new JsonReporter()->render($this->document());
         $data = json_decode($first, true, flags: \JSON_THROW_ON_ERROR);
 
         $this->assertSame($first, $second);
@@ -59,7 +59,7 @@ final class CoverageReportTest extends TestCase
         $this->assertSame('2026-03-04T04:06:07Z', json_decode($json, true, flags: \JSON_THROW_ON_ERROR)['meta']['generatedAt']);
     }
 
-    public function testJunitReportFailsUncoveredItemsAndUnmatchedCalls(): void
+    public function testJunitReportFailsUncoveredItemsAndSkipsUnmatchedCalls(): void
     {
         $xml = new JunitReporter()->render($this->document());
         $dom = new DOMDocument();
@@ -69,9 +69,10 @@ final class CoverageReportTest extends TestCase
         $suite = $xpath->query('/testsuites/testsuite')->item(0);
         $this->assertSame('rest', $suite->getAttribute('name'));
         $this->assertSame('4', $suite->getAttribute('tests'));
-        $this->assertSame('3', $suite->getAttribute('failures'));
+        $this->assertSame('2', $suite->getAttribute('failures'));
+        $this->assertSame('1', $suite->getAttribute('skipped'));
         $this->assertSame(2, $xpath->query('//testcase/failure[@type="coverage"]')->length);
-        $this->assertSame(1, $xpath->query('//testcase/failure[@type="unmatched"]')->length);
+        $this->assertSame(1, $xpath->query('//testcase/skipped')->length);
     }
 
     public function testJunitReportEscapesIdentifiers(): void

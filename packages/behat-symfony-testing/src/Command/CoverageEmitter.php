@@ -51,7 +51,7 @@ final readonly class CoverageEmitter
         }
 
         $summary = $document->summary();
-        $io->writeln(sprintf('%d/%d %s appelés.', $summary['covered'], $summary['items'], $table->noun()));
+        $io->writeln(sprintf('Couverture : %d/%d %s', $summary['covered'], $summary['items'], $table->noun()));
         if ($summary['uncovered']) {
             $io->writeln(sprintf('%s sans scénario  %s', mb_ucfirst($table->noun()), implode(', ', array_map(static fn (CoverageItem $item): string => $item->id, $document->uncovered()))));
         }

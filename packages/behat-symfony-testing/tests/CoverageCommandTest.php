@@ -74,7 +74,7 @@ final class CoverageCommandTest extends TestCase
     {
         [, $output] = $this->emit([], $this->document());
 
-        $this->assertStringContainsString('1/2 things appelés.', $output);
+        $this->assertStringContainsString('Couverture : 1/2 things', $output);
         $this->assertStringContainsString('Things sans scénario  beta', $output);
     }
 

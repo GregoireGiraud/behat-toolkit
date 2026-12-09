@@ -27,6 +27,7 @@
         "symfony/process": "^8.1"
     },
     "suggest": {
+        "api-platform/openapi": "Fournit le document OpenAPI lu par la commande de couverture REST",
         "dama/doctrine-test-bundle": "Annule les écritures Doctrine après chaque scénario",
         "ggiraud/behat-mcp-extension": "Fournit les contextes MCP facultatifs"
     },
