@@ -1,6 +1,6 @@
 {
     "name": "ggiraud/behat-mcp-extension",
-    "description": "Behat contexts for testing MCP servers over Streamable HTTP.",
+    "description": "Black-box functional testing for MCP servers over Streamable HTTP with Behat and Gherkin, regardless of server language or framework.",
     "license": "MIT",
     "type": "library",
     "require": {
