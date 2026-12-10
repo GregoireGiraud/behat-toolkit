@@ -25,4 +25,7 @@ jobs:
     uses: ./.github/workflows/publish.yml
     permissions:
       contents: write
-    secrets: inherit
+    secrets:
+      SPLIT_SCENARIO_KEY: ${{ secrets.SPLIT_SCENARIO_KEY }}
+      SPLIT_MCP_KEY: ${{ secrets.SPLIT_MCP_KEY }}
+      SPLIT_SYMFONY_KEY: ${{ secrets.SPLIT_SYMFONY_KEY }}
