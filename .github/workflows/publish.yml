@@ -1,6 +1,13 @@
 name: Publish package mirrors
 on:
   workflow_call:
+    secrets:
+      SPLIT_SCENARIO_KEY:
+        required: true
+      SPLIT_MCP_KEY:
+        required: true
+      SPLIT_SYMFONY_KEY:
+        required: true
 permissions:
   contents: read
 concurrency:
