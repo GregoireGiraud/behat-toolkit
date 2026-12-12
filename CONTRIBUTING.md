@@ -19,13 +19,16 @@ The maintainer labels issues by type and affected package. Documentation proposa
 
 ## Local checks
 
-With PHP 8.5 and Composer 2, run `composer install` from the monorepo root. Then run both commands for each affected package, using the name of its directory under `packages/`:
+Use Docker Compose and Make from the monorepo root:
 
 ```sh
-bash tools/check-package.sh <package> lowest
-bash tools/check-package.sh <package> highest
+make build
+make install
+make lint
+make test-lowest
+make test-highest
 ```
 
-The check script uses the working tree for unpublished sibling packages. To rerun only the PHPUnit suite for the MCP or Symfony package after those dependencies are installed, run `COMPOSER=composer.ci.json composer test` from that package's directory. The Symfony checks require PDO SQLite.
+Select an affected package with `PACKAGE=behat-mcp-extension` and use `PHP_VERSION=8.6.0` to test the second supported PHP branch. The default PHP patch is 8.5.13; `COMPOSER_VERSION` defaults to stable 2. Run `make build` with the selected versions to refresh the image. Commands use an ephemeral container; `make no-docker` is available inside an already prepared runtime. The root tooling lock is committed, but package resolution files and vendors are generated locally. Lowest/highest replace the selected package's installed resolution. Run `make test PACKAGE=behat-mcp-extension` to rerun tests on that installed resolution. The check script uses the working tree for unpublished siblings; the Symfony smoke check requires PDO SQLite.
 
 For GitHub settings and publication, see the [maintainer guide](docs/maintainers.md).

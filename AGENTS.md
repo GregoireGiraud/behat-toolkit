@@ -10,12 +10,16 @@ Make package changes here. GitHub Actions publishes the three Packagist mirrors 
 
 ## Verify your change
 
-From the repository root with PHP 8.5 and Composer 2, run `composer install`, then run both commands for each affected package. Replace `<package>` with the package directory name and include consumers when changing a shared contract.
+From the repository root, run `make install`, then the grouped quality and compatibility checks. Select a package with `PACKAGE`; include consumers when changing a shared contract.
 
 ```sh
-bash tools/check-package.sh <package> lowest
-bash tools/check-package.sh <package> highest
+make lint PACKAGE=behat-mcp-extension
+make test-lowest PACKAGE=behat-mcp-extension
+make test-highest PACKAGE=behat-mcp-extension
+PHP_VERSION=8.6.0 make test-highest PACKAGE=behat-mcp-extension
 ```
+
+Docker Compose uses an ephemeral PHP CLI service. Refresh it with `make build`; PHP patches and the Composer tag are configurable. CI uses the same Makefile through `make no-docker` inside the prepared runtime. The compatibility matrix includes both resolutions on PHP 8.5 and 8.6.
 
 Follow the existing PHP style and typing. Cover behavior changes through the affected public entry point and keep tests with their package. The check script installs unpublished siblings from the working tree and runs the checks selected for that package. The Symfony smoke check needs PDO SQLite.
 
