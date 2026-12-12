@@ -1,0 +1,14 @@
+services:
+  php:
+    image: behat-toolkit/php:${PHP_VERSION:-8.5.13}
+    build:
+      context: docker/php
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.5.13}
+        COMPOSER_VERSION: ${COMPOSER_VERSION:-2}
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    environment:
+      HOME: /tmp
+    volumes:
+      - .:/app
+    working_dir: /app
