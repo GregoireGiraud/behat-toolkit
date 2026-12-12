@@ -4,24 +4,79 @@ on:
 permissions:
   contents: read
 jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.5.13', '8.6.0']
+    runs-on: ubuntu-latest
+    env:
+      PHP_VERSION: ${{ matrix.php }}
+      COMPOSER_VERSION: '2'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Resolve base images
+        id: bases
+        run: |
+          docker pull "php:$PHP_VERSION-cli-alpine"
+          docker pull "composer:$COMPOSER_VERSION"
+          php_id=$(docker image inspect --format '{{.Id}}' "php:$PHP_VERSION-cli-alpine")
+          composer_id=$(docker image inspect --format '{{.Id}}' "composer:$COMPOSER_VERSION")
+          echo "hash=$(printf '%s\n' "$php_id" "$composer_id" | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - name: Cache PHP image
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/toolkit-php.tar.gz
+          key: toolkit-image-v1-${{ runner.arch }}-${{ matrix.php }}-${{ hashFiles('docker/php/Dockerfile') }}-${{ steps.bases.outputs.hash }}
+      - name: Build custom image
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          docker compose build php
+          docker save "behat-toolkit/php:$PHP_VERSION" | gzip > /tmp/toolkit-php.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: php-image-${{ matrix.php }}
+          path: /tmp/toolkit-php.tar.gz
+          retention-days: 1
+          compression-level: 0
+
+  quality:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      PHP_VERSION: '8.5.13'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: php-image-8.5.13
+          path: /tmp
+      - run: docker load -i /tmp/toolkit-php.tar.gz
+      - run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/app" "behat-toolkit/php:$PHP_VERSION" \
+            make no-docker install lint
+
   package:
+    needs: build
     strategy:
       fail-fast: false
       matrix:
         package: [behat-scenario-variables, behat-mcp-extension, behat-symfony-testing]
         resolution: [lowest, highest]
-        php: ['8.5']
+        php: ['8.5.13', '8.6.0']
     runs-on: ubuntu-latest
+    env:
+      PHP_VERSION: ${{ matrix.php }}
+      PACKAGE: ${{ matrix.package }}
+      RESOLUTION: ${{ matrix.resolution }}
     steps:
       - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/download-artifact@v4
         with:
-          php-version: ${{ matrix.php }}
-          extensions: pdo_sqlite
-          tools: composer:v2
-          coverage: none
-      - run: composer install --no-interaction --no-progress
-      - env:
-          PACKAGE: ${{ matrix.package }}
-          RESOLUTION: ${{ matrix.resolution }}
-        run: bash tools/check-package.sh "$PACKAGE" "$RESOLUTION"
+          name: php-image-${{ matrix.php }}
+          path: /tmp
+      - run: docker load -i /tmp/toolkit-php.tar.gz
+      - run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/app" "behat-toolkit/php:$PHP_VERSION" \
+            bash -ec 'php --version; composer --version; make no-docker install "test-$1" PACKAGE="$2"' -- "$RESOLUTION" "$PACKAGE"
