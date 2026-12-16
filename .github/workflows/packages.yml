@@ -25,7 +25,7 @@ jobs:
           echo "hash=$(printf '%s\n' "$php_id" "$composer_id" | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - name: Cache PHP image
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: /tmp/toolkit-php.tar.gz
           key: toolkit-image-v1-${{ runner.arch }}-${{ matrix.php }}-${{ hashFiles('docker/php/Dockerfile') }}-${{ steps.bases.outputs.hash }}
