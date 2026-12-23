@@ -34,7 +34,7 @@
     "require-dev": {
         "ext-pdo_sqlite": "*",
         "api-platform/mcp": "~5.0.9",
-        "api-platform/metadata": "~5.0.9",
+        "api-platform/metadata": "~5.0.9 || ~5.1.0",
         "api-platform/openapi": "~5.0.9",
         "beberlei/assert": "^3.3.4",
         "dama/doctrine-test-bundle": "^8.8",
